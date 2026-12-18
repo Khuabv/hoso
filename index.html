@@ -43,6 +43,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+/* Điện thoại: không phóng to khi chạm 2 lần (vẫn phóng được bằng 2 ngón), không tự đổi cỡ chữ khi xoay ngang */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
 body {
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color: var(--ink);
@@ -1677,6 +1679,155 @@ table.ho-tbl tfoot td {
   width: 100%;
 }
 .tree-extra-row .tree-node { width: min(320px, 100%); }
+/* ===== Quy trình hồ sơ (sơ đồ tóm tắt, luồng từ dưới lên) ===== */
+.qt-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 760px; margin: 0 auto 10px; }
+.qt-sum-it { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 4px; text-align: center; box-shadow: var(--shadow-sm); min-width: 0; }
+.qt-sum-it b { display: block; font-size: 15px; line-height: 1.15; color: var(--brand); font-variant-numeric: tabular-nums; }
+.qt-sum-it b small { font-size: 10px; font-weight: 700; }
+.qt-sum-it span { display: block; font-size: 10px; color: var(--ink3); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-sum-it.teal b { color: var(--teal); }
+.qt-sum-it.ok b { color: var(--good); }
+.qt-flow { --bw: 56px; --pg: 6px; --ln: #94a3b8; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; padding-bottom: 14px; }
+.qt-stage { --st-c: var(--brand); position: relative; background: var(--surface); border: 1px solid var(--line); border-left: 1.5px solid var(--st-c); border-radius: 10px; padding: 5px 6px 6px; box-shadow: var(--shadow-sm); min-width: 0; }
+.qt-stage.st1 { --st-c: #1b64be; }
+.qt-stage.st2 { --st-c: #4f46e5; }
+.qt-stage.st3 { --st-c: #0d9488; }
+.qt-stage.st4 { --st-c: #d97706; }
+.qt-stage.st5 { --st-c: #7c3aed; }
+.qt-st-head { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 4px; min-width: 0; }
+.qt-st-head b { font-size: 12px; color: var(--ink); min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-st-num { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: var(--st-c); color: #fff; font-weight: 800; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+.qt-st-sla, .qt-st-note { flex: 0 0 auto; font-size: 10px; font-weight: 700; color: var(--st-c); background: var(--surface-3); border-radius: 99px; padding: 0 6px; white-space: nowrap; }
+.qt-st-body { display: flex; flex-direction: column; }
+.qt-node { --nd-c: var(--brand); position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); min-width: 0; }
+.qt-code { flex: 0 0 auto; width: 24px; text-align: center; font-size: 9.5px; font-weight: 800; color: #fff; background: var(--nd-c); border-radius: 5px; padding: 2px 0; }
+.qt-main { flex: 1; min-width: 0; text-align: center; padding-left: 6px; }
+.qt-node.editable { cursor: pointer; transition: border-color .12s, background .12s, box-shadow .12s; }
+.qt-node.editable:hover { border-color: var(--nd-c); background: var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--nd-c) 18%, transparent); }
+.qt-node.editable:focus-visible { outline: 2px solid var(--nd-c); outline-offset: 1px; }
+.qt-main > b { display: block; font-size: 11.8px; line-height: 1.25; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 7px; font-size: 10.2px; line-height: 1.3; color: var(--ink3); min-width: 0; }
+.qt-sub-it { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.qt-link-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--brand); cursor: pointer; }
+.qt-link-btn:hover { text-decoration: underline; }
+.qt-cnt { flex: 0 0 auto; min-width: 30px; height: 22px; border-radius: 7px; border: 1px solid #bfdbfe; background: var(--brand-l); color: var(--brand-d); font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: baseline; justify-content: center; gap: 1px; padding: 0 5px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.qt-cnt small { font-size: 8px; font-weight: 700; opacity: .75; }
+.qt-cnt:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+.qt-cnt.zero { background: var(--surface-3); color: var(--ink3); border-color: var(--line); }
+/* Mũi tên nối 2 bộ phận trong cùng giai đoạn (đi lên, căn giữa; "both" = 2 chiều) */
+.qt-link { position: relative; height: 18px; font-size: 9.8px; line-height: 18px; color: var(--ink3); font-weight: 600; }
+.qt-link::before { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--st-c); }
+.qt-link::after { content: ''; position: absolute; left: calc(50% - 4px); top: 0; border: 4px solid transparent; border-top: 0; border-bottom: 6px solid var(--st-c); }
+.qt-link.both::before { left: calc(50% - 4px); box-shadow: 6px 0 0 var(--st-c); }
+.qt-link.both::after { left: calc(50% - 7px); }
+.qt-link.both em { position: absolute; left: calc(50% - 2px); bottom: 0; border: 4px solid transparent; border-bottom: 0; border-top: 6px solid var(--st-c); }
+.qt-link span { position: absolute; top: 0; max-width: calc(50% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-link .ql-r { left: calc(50% + 9px); }
+.qt-link .ql-l { right: calc(50% + 9px); text-align: right; }
+/* Mũi tên giữa 2 giai đoạn (đi lên) */
+.qt-arrow { position: relative; height: 22px; }
+.qt-arrow i { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ln); }
+.qt-arrow i::after { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--ln); }
+.qt-arrow span { position: absolute; left: calc(50% + 7px); max-width: calc(50% - 10px); overflow: hidden; text-overflow: ellipsis; top: 50%; transform: translateY(-50%); font-size: 9.8px; font-weight: 700; color: var(--ink3); white-space: nowrap; }
+.qt-arrow.post i { background: var(--purple); }
+.qt-arrow.post i::after { border-bottom-color: var(--purple); }
+.qt-arrow.post span { color: var(--purple-t); }
+/* Rẽ nhánh / hợp lưu giữa giai đoạn 1 – (2 | 3) – 4 */
+.qt-fork { position: relative; height: 26px; --cx: calc((100% - var(--bw) - 2 * var(--pg)) / 4); }
+.qt-fork b { position: absolute; background: var(--ln); }
+.qt-fork .rail { left: var(--cx); right: var(--cx); top: 50%; height: 2px; margin-top: -1px; }
+.qt-fork .l, .qt-fork .r, .qt-fork .c { width: 2px; }
+.qt-fork .l { left: var(--cx); margin-left: -1px; }
+.qt-fork .r { right: var(--cx); margin-right: -1px; }
+.qt-fork .c { left: 50%; margin-left: -1px; }
+.qt-fork.merge .l, .qt-fork.merge .r { top: 50%; bottom: 0; }
+.qt-fork.merge .c { top: 0; height: 50%; }
+.qt-fork.split .l, .qt-fork.split .r { top: 0; height: 50%; }
+.qt-fork.split .c { top: 50%; bottom: 0; }
+.qt-fork.merge .c::after, .qt-fork.split .l::after, .qt-fork.split .r::after { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--ln); }
+.qt-fork span { position: absolute; left: calc(50% + 7px); max-width: calc(50% - 10px); font-size: 9.8px; font-weight: 700; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 12px; }
+.qt-fork.merge span { top: 0; }
+.qt-fork.split span { bottom: 0; }
+.qt-par { display: grid; grid-template-columns: minmax(0, 1fr) var(--bw) minmax(0, 1fr); gap: var(--pg); align-items: stretch; }
+/* Chuyển ngang Hiện trường → QS */
+.qt-bridge { align-self: center; display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-align: center; font-size: 9.5px; line-height: 1.2; font-weight: 700; color: var(--teal); }
+.qt-bridge i { position: relative; height: 2px; background: var(--teal); margin: 0 -6px; }
+.qt-bridge i::after { content: ''; position: absolute; right: -1px; top: 50%; transform: translateY(-50%); border: 4px solid transparent; border-right: 0; border-left: 7px solid var(--teal); }
+.qt-done { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; width: 100%; padding: 3px 4px 3px 5px; border: 1px solid #86efac; border-radius: 8px; background: var(--good-l); cursor: pointer; font: inherit; text-align: left; }
+.qt-done b { flex: 1; font-size: 11.8px; color: var(--good-t); text-align: center; padding-left: 6px; }
+.qt-done-ic { width: 24px; height: 16px; border-radius: 5px; background: var(--good); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+.qt-done .qt-cnt { border-color: #86efac; background: var(--surface); color: var(--good-t); }
+.qt-post { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.qt-post-it { border: 1px solid #ddd6fe; background: var(--purple-l); border-radius: 8px; padding: 3px; cursor: pointer; font: inherit; color: var(--purple-t); text-align: center; min-width: 0; }
+.qt-post-it:hover { border-color: var(--purple); }
+@media (min-width: 761px) {
+  .qt-flow > .qt-arrow, .qt-flow > .qt-fork { flex: 1 1 auto; max-height: 96px; }
+  .qt-flow > .qt-arrow { min-height: 22px; }
+  .qt-flow > .qt-fork { min-height: 26px; }
+}
+.qt-post-it b { display: block; font-size: 13.5px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.qt-post-it span { display: block; font-size: 9.8px; font-weight: 600; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-ctr-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.qt-ctr-add { display: flex; gap: 8px; margin-top: 12px; }
+.qt-ctr-add input { flex: 1; min-width: 0; }
+.ms-field { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ms-field:hover, .ms-field.open { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-l); }
+.ms-val { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.ms-chip { display: inline-block; padding: 2px 9px; border-radius: 99px; background: var(--brand-l); color: var(--brand-d); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ms-chip.more { background: var(--surface-3); color: var(--ink2); }
+.ms-ph { color: var(--ink3); font-size: 13px; }
+.ms-caret { flex: 0 0 auto; color: var(--ink3); font-size: 12px; }
+.ms-back { position: fixed; inset: 0; z-index: 140; background: transparent; }
+.ms-pop { position: fixed; z-index: 141; display: flex; flex-direction: column; gap: 8px; max-height: min(420px, calc(100vh - 16px)); padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-md); }
+.ms-pop.sheet { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 75vh; border-radius: 18px 18px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+.ms-head { display: flex; align-items: center; justify-content: space-between; }
+.ms-head b { font-size: 14px; color: var(--ink); }
+.ms-x { border: 0; background: none; font-size: 20px; line-height: 1; color: var(--ink3); cursor: pointer; padding: 0 4px; }
+.ms-q, .ms-add input { width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 13px; }
+.ms-list { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.ms-it { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--ink); user-select: none; }
+.ms-it:hover { background: var(--surface-2); }
+.ms-it.on { background: var(--brand-l); color: var(--brand-d); font-weight: 700; }
+.ms-it input { margin: 0; width: 16px; height: 16px; accent-color: var(--brand); }
+.ms-it span { flex: 1; min-width: 0; }
+.ms-it small { font-size: 10.5px; font-weight: 700; color: var(--purple-t); background: var(--purple-l); border-radius: 99px; padding: 1px 7px; }
+.ms-empty { padding: 12px; text-align: center; color: var(--ink3); font-size: 13px; }
+.ms-add { display: flex; gap: 6px; }
+.ms-foot { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.pk-cnt { flex: 1; font-size: 12.5px; color: var(--ink2); font-weight: 600; }
+.qt-ppl b { font-weight: 700; color: var(--ink2); }
+.qt-ppl em { font-style: normal; font-weight: 700; color: var(--brand); }
+.qt-ppl { display: inline-flex; align-items: baseline; gap: 3px; min-width: 0; }
+.qt-ppl i { font-style: normal; flex: 0 0 auto; }
+.qt-ppl span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qt-ppl em { flex: 0 0 auto; }
+.qt-ppl .ppl-short { display: none; }
+@media (max-width: 760px) {
+  .qt-par .qt-ppl .ppl-full { display: none; }
+  .qt-par .qt-ppl .ppl-short { display: inline; }
+  .qt-par .qt-sub { max-width: 100%; }
+  .qt-par .qt-ppl { max-width: 100%; }
+}
+body.dark .qt-flow { --ln: #64748b; }
+body.dark .qt-cnt { border-color: #1e40af; }
+body.dark .qt-done, body.dark .qt-done .qt-cnt { border-color: #166534; }
+body.dark .qt-post-it { border-color: #5b21b6; }
+@media (max-width: 760px) {
+  .qt-flow { --bw: 24px; --pg: 4px; }
+  .qt-bridge span { display: none; }
+  .qt-bridge i { margin: 0 -3px; }
+  .qt-fork { height: 30px; }
+  .qt-par .qt-node { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 4px; row-gap: 1px; align-items: center; }
+  .qt-par .qt-main { display: contents; }
+  .qt-par .qt-main > b { grid-column: 2 / 4; grid-row: 1; }
+  .qt-par .qt-code { grid-column: 1; grid-row: 1; }
+  .qt-par .qt-sub { grid-column: 1 / 3; grid-row: 2; flex-direction: column; align-items: center; min-width: 0; }
+  .qt-par .qt-main > b { text-align: center; font-size: 11px; letter-spacing: -.1px; }
+  .qt-par .qt-stage { display: flex; flex-direction: column; }
+  .qt-par .qt-st-body { flex: 1; justify-content: space-between; }
+  .qt-par .qt-main { padding-left: 0; }
+  .qt-par .qt-cnt { grid-column: 3; grid-row: 2; }
+}
 
 /* ==================== 8. CÀI ĐẶT, NGƯỜI ĐĂNG KÝ, HỘP THOẠI & TOAST ==================== */
 .set-card {
@@ -1793,6 +1944,15 @@ table.ho-tbl tfoot td {
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink2); font-weight: 600; }
 .full { grid-column: 1 / -1; }
+/* Biểu mẫu Hồ sơ: lưới 6 cột – ô ngắn ghép đôi, ô dài kéo hết hàng */
+#recForm { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 10px; }
+#recForm > * { grid-column: 1 / -1; }
+#recForm > .fld[data-w="h"] { grid-column: span 3; }
+#recForm > .fld[data-w="s"] { grid-column: span 2; }
+#recForm > .fld[data-w="l"] { grid-column: span 4; }
+#recForm > .fld { gap: 3px; font-size: 12px; }
+#recForm > .fld input, #recForm > .fld select { padding: 6px 9px; min-width: 0; width: 100%; }
+#recForm > .fld .small.muted { font-size: 11px; font-weight: 500; }
 .form-acts {
   grid-column: 1 / -1;
   display: flex;
@@ -2288,9 +2448,11 @@ body.dark .pill.arc-int-pill { color: #cbd5e1; background: rgba(71, 85, 105, .3)
 .nav-group { display: flex; flex-direction: column; gap: 6px; }
 nav a.nav-parent.parent-on { background: rgba(255, 255, 255, .9); border-color: rgba(147, 197, 253, .95); color: var(--brand-d); }
 .nav-caret { font-size: 11px; opacity: .7; }
+.nav-p-start { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.nav-p-start .nav-caret { display: inline-block; width: 10px; text-align: center; }
 .nav-sub[hidden] { display: none; }
 .nav-sub { display: flex; flex-direction: column; gap: 5px; margin-left: 14px; padding-left: 10px; border-left: 2px solid rgba(147, 197, 253, .7); }
-.nav-sub a { padding: 7px 10px; font-size: 12.6px; }
+.nav-sub a { padding: 7px 12px 7px 10px; font-size: 12.6px; }
 .arc-crumb { font-size: 12.4px; color: var(--ink3); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .arc-crumb b { color: var(--ink2); }
 body.dark nav a.nav-parent.parent-on { background: rgba(30, 41, 59, .9); color: #93c5fd; }
@@ -2425,6 +2587,85 @@ body.dark .chat-rec { background: rgba(59, 130, 246, .18); border-color: #1e40af
   .chat-th { padding: 12px; }
 }
 @media (min-width: 761px) { .view:has(> .chat-app) { padding-bottom: 16px; } }
+
+/* Tin nhắn chưa đọc: nổi bật, dễ phân biệt */
+.chat-th { position: relative; }
+.chat-th.unread { background: linear-gradient(90deg, #dbeafe, #eff6ff 70%); box-shadow: inset 3px 0 0 var(--brand); }
+.chat-th.unread:hover { background: linear-gradient(90deg, #cfe3fd, #e6f0fe 70%); }
+.chat-th.unread .cth-name { color: var(--ink); font-weight: 800; }
+.chat-th.unread.grp .cth-name { color: var(--brand-d); }
+.chat-th.unread .cth-badge { min-width: 22px; height: 22px; line-height: 22px; font-size: 11.6px; box-shadow: 0 2px 6px rgba(220, 38, 38, .35); }
+.cth-dot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px rgba(27, 100, 190, .18); }
+body.dark .chat-th.unread { background: linear-gradient(90deg, rgba(37, 99, 235, .28), rgba(37, 99, 235, .1) 70%); }
+body.dark .chat-th.unread .cth-name { color: #f1f5f9; }
+.chat-unread-sum { display: flex; align-items: center; gap: 8px; margin: 0 14px 8px; font-size: 12.4px; color: var(--ink3); }
+.chat-unread-sum.has { color: #b91c1c; font-weight: 600; }
+.chat-unread-sum.has b { font-size: 14px; font-weight: 800; }
+.cus-dot { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; animation: cusPulse 1.6s ease-in-out infinite; }
+@keyframes cusPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0); } }
+.chat-flt { display: flex; gap: 6px; margin: 0 12px 8px; }
+.chat-flt-b { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink2); font: inherit; font-size: 12.4px; font-weight: 700; cursor: pointer; }
+.chat-flt-b i { font-style: normal; font-size: 11px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--surface-3); color: var(--ink2); }
+.chat-flt-b.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chat-flt-b.on i { background: rgba(255, 255, 255, .25); color: #fff; }
+.chat-flt-b.unr:not(:disabled) i { background: #dc2626; color: #fff; }
+.chat-flt-b:disabled { opacity: .5; cursor: default; }
+
+/* Trong cuộc trò chuyện: vạch "tin nhắn chưa đọc" + tô nổi các tin mới */
+.chat-new-div { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; color: #dc2626; font-size: 11.6px; font-weight: 800; letter-spacing: .02em; }
+.chat-new-div::before, .chat-new-div::after { content: ''; flex: 1; height: 1.5px; background: linear-gradient(90deg, transparent, #fca5a5); }
+.chat-new-div::after { background: linear-gradient(90deg, #fca5a5, transparent); }
+.chat-new-div span { padding: 2px 10px; border-radius: 99px; background: #fef2f2; border: 1px solid #fecaca; }
+.chat-msg.new .cm-bub { background: #fff; border-color: #fca5a5; box-shadow: 0 0 0 3px rgba(239, 68, 68, .12); }
+.chat-msg.new .cm-name { color: #b91c1c; }
+body.dark .chat-new-div span { background: rgba(220, 38, 38, .15); border-color: #7f1d1d; }
+body.dark .chat-msg.new .cm-bub { background: #1e293b; border-color: #b91c1c; }
+
+/* Nhóm trò chuyện */
+.chat-side-acts { display: flex; align-items: center; gap: 6px; }
+.chat-x { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 99px; background: transparent; color: var(--ink3); font-size: 22px; line-height: 1; cursor: pointer; flex: 0 0 auto; }
+.chat-x svg { width: 19px; height: 19px; }
+.chat-x:hover { background: var(--surface-3); color: var(--ink); }
+.chat-head-txt { flex: 1; }
+.cth-grp-ic { font-style: normal; font-size: 13px; }
+.chat-sys { align-self: center; text-align: center; max-width: 90%; margin: 8px 0 2px; padding: 3px 10px; border-radius: 99px; background: var(--surface-3); font-size: 11.4px; color: var(--ink3); font-style: italic; }
+.chat-new-grp { width: 100%; justify-content: center; margin-bottom: 10px; font-weight: 700; color: var(--brand-d); border-style: dashed; }
+.chat-grp-form { display: flex; flex-direction: column; gap: 8px; }
+.chat-grp-form .chat-q { margin: 0; width: 100%; }
+.chat-grp-cnt { font-size: 12px; color: var(--ink3); font-weight: 600; }
+.chat-pick.chk { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; }
+.chat-pick.chk input { width: 18px; height: 18px; accent-color: var(--brand); flex: 0 0 auto; margin: 0; }
+.chat-pick.chk:has(input:checked) { background: var(--brand-l); border-color: #93c5fd; }
+.cp-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.chat-grp-form .chat-pick-list { max-height: 46vh; }
+.chat-grp-form .form-acts { margin-top: 4px; }
+
+/* Máy tính: cửa sổ Tin nhắn nhỏ ở góc dưới bên phải */
+.chat-mini { position: fixed; right: 24px; bottom: 96px; z-index: 90; width: 380px; max-width: calc(100vw - 48px); height: min(580px, calc(100vh - 120px));
+  border-radius: 18px; box-shadow: 0 24px 60px rgba(15, 23, 42, .28), 0 4px 14px rgba(15, 23, 42, .12); transform-origin: bottom right; }
+.chat-mini.pop { animation: miniIn .24s cubic-bezier(.22, 1, .36, 1); }
+@keyframes miniIn { from { opacity: 0; transform: translateY(14px) scale(.95); } to { opacity: 1; transform: none; } }
+.chat-mini .chat-app { display: block; height: 100%; min-height: 0; border-radius: 18px; box-shadow: none; }
+.chat-mini .chat-side { height: 100%; border-right: 0; background: var(--surface); }
+.chat-mini .chat-side-head { padding: 12px 10px 8px 16px; }
+.chat-mini .chat-side-head b { font-size: 17px; }
+.chat-mini .chat-main { display: none; height: 100%; }
+.chat-mini .chat-app.has-thread .chat-side { display: none; }
+.chat-mini .chat-app.has-thread .chat-main { display: flex; animation: softIn .2s ease-out; }
+.chat-mini .chat-back { display: block; width: 32px; height: 32px; font-size: 24px; }
+.chat-mini .chat-head { padding: 10px 8px 10px 10px; gap: 8px; }
+.chat-mini .chat-head-txt b { font-size: 14px; }
+.chat-mini .chat-msgs { padding: 10px 12px 6px; }
+.chat-mini .chat-msg { max-width: 84%; }
+.chat-mini .chat-note { display: none; }
+.chat-mini .chat-compose { padding: 8px 10px; }
+.chat-mini .chat-send { padding: 0 14px; }
+.top-chat.open { background: linear-gradient(135deg, #334155, #1e293b); box-shadow: 0 10px 26px rgba(15, 23, 42, .32); }
+body.dark .chat-mini { box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+body.chat-mini-open .toast { right: 420px; bottom: 24px; }
+.top-chat .bn-badge.zero { background: #94a3b8; box-shadow: 0 0 0 2px var(--surface); }
+.top-chat .bn-badge:not(.zero) { animation: badgePop .35s cubic-bezier(.22, 1.4, .36, 1); }
+@keyframes badgePop { from { transform: scale(.4); } to { transform: none; } }
 html.phone-view .chat-app.has-thread .chat-main { left: max(0px, calc(50% - 215px)); right: max(0px, calc(50% - 215px)); }
 
 /* ==================== TỐI ƯU TRỰC QUAN: LIÊN HỆ & THẺ THỐNG KÊ ==================== */
@@ -2439,6 +2680,27 @@ body.dark a.ct-mail { color: #93c5fd; }
   .ho-stats:not(.ho-stats-main) .ho-stat { flex: none; min-width: 0; padding: 9px 10px; }
   .ho-stats:not(.ho-stats-main) .hs-l { white-space: normal; line-height: 1.25; font-size: 11.6px; }
   .ho-stats:not(.ho-stats-main) .hs-v { font-size: 22px; }
+  /* Kho lưu trữ: "Nhà thầu" kéo hết hàng trên cùng (căn giữa), các mục còn lại chia đều 1 hàng bên dưới.
+     Mọi thẻ cùng một trình tự: Tên mục → Số + đơn vị → (nút Lọc), tất cả căn giữa, số thẳng hàng nhau */
+  .ho-stats.arc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  .ho-stats.arc-stats:has(> .ho-stat:nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .ho-stats.arc-stats > .ho-stat { align-items: center; justify-content: flex-start; text-align: center; gap: 5px; padding: 9px 6px 10px; }
+  .ho-stats.arc-stats .hs-top { justify-content: center; width: 100%; }
+  .ho-stats.arc-stats .hs-l { font-size: 11.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: -.01em; }
+  .ho-stats.arc-stats .hs-mid { justify-content: center; width: 100%; }
+  .ho-stats.arc-stats .hs-val-wrap { justify-content: center; align-items: baseline; gap: 4px; }
+  .ho-stats.arc-stats .hs-v { font-size: 24px; }
+  .ho-stats.arc-stats .hs-u { font-size: 11.4px; white-space: nowrap; }
+  /* Thẻ trên cùng: Nhà thầu */
+  .ho-stats.arc-stats > .ho-stat:first-child { grid-column: 1 / -1; padding: 9px 12px 10px; gap: 3px; }
+  .ho-stats.arc-stats > .ho-stat:first-child .hs-l { font-size: 12.4px; }
+  .ho-stats.arc-stats > .ho-stat:first-child .hs-v { font-size: 28px; }
+  .ho-stats.arc-stats > .ho-stat:first-child .hs-u { font-size: 12.4px; }
+  /* HS chờ lưu kho: nút "Lọc" thành nhãn nhỏ dưới số, không đẩy lệch số */
+  .ho-stats.arc-stats .arc-pend-stat .hs-top { display: contents; }
+  .ho-stats.arc-stats .arc-pend-stat .hs-l { order: 0; }
+  .ho-stats.arc-stats .arc-pend-stat .hs-mid { order: 1; }
+  .ho-stats.arc-stats .arc-pend-stat .hs-p { order: 2; margin: 1px 0 0; padding: 1px 9px; border-radius: 99px; font-size: 10.4px; line-height: 16px; background: rgba(220, 38, 38, .1); }
   /* Liên hệ: mỗi người là 1 thẻ gọn, SĐT / Email bấm gọi ngay */
   .ct-wrap { max-height: none !important; overflow: visible !important; border: 0 !important; }
   .ct-tbl, .ct-tbl tbody { display: block; min-width: 0 !important; width: 100%; }
@@ -2530,35 +2792,69 @@ html.phone-view .img-viewer { left: max(0px, calc(50% - 215px)); right: max(0px,
 
 /* ==================== ĐIỆN THOẠI: THANH MENU NGANG DƯỚI CÙNG ==================== */
 .bot-nav { display: none; }
+/* Máy tính: Tin nhắn là nút tròn nổi riêng ở góc dưới cùng bên phải */
+.top-chat {
+  position: fixed; right: 24px; bottom: 24px; z-index: 60;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, #2563eb, #1b64be); color: #fff;
+  box-shadow: 0 10px 26px rgba(27, 100, 190, .38), 0 2px 6px rgba(15, 23, 42, .18);
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .2s;
+}
+.top-chat svg { width: 26px; height: 26px; }
+.top-chat:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 32px rgba(27, 100, 190, .45), 0 3px 8px rgba(15, 23, 42, .2); }
+.top-chat:active { transform: scale(.95); }
+.top-chat.active { display: none; } /* đang ở trang Tin nhắn: ẩn để không che nút Gửi */
+.top-chat .bn-badge { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px;
+  background: #dc2626; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.toast { bottom: 96px; }
 @media (max-width: 760px) {
   .modal.closing .modal-card, .modal.closing .modal-card.wide { animation: sheetOut .26s cubic-bezier(.4, 0, 1, 1) forwards; }
   .nav-tgl { display: none !important; }
+  /* Thanh menu nổi dạng viên thuốc, nền kính mờ; tự ẩn khi lướt xuống */
   .bot-nav {
-    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
-    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(15, 23, 42, .08);
+    display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 70;
+    padding: 6px; gap: 2px; border-radius: 32px;
+    background: rgba(255, 255, 255, .72); backdrop-filter: blur(22px) saturate(1.8); -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, .75);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .16), 0 1px 0 rgba(255, 255, 255, .6) inset;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .25s;
+    will-change: transform;
   }
-  body.dark .bot-nav { background: rgba(15, 23, 42, .94); }
+  body.bn-hide .bot-nav { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); opacity: 0; pointer-events: none; }
+  body.dark .bot-nav { background: rgba(30, 41, 59, .72); border-color: rgba(255, 255, 255, .1); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
   .bot-nav a {
-    flex: 1 1 0; min-width: 0; height: 50px; position: relative;
+    flex: 1 1 0; min-width: 0; height: 54px; position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    font-size: 10.6px; font-weight: 700; color: var(--ink3); text-decoration: none; border-radius: 12px;
-    transition: color .2s, background .2s, transform .12s;
+    font-size: 11px; font-weight: 700; color: var(--ink); text-decoration: none; border-radius: 26px;
+    transition: color .2s, background .25s, transform .12s;
     -webkit-tap-highlight-color: transparent;
   }
-  .bot-nav a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bot-nav a svg { width: 22px; height: 22px; transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
-  .bot-nav a:active { transform: scale(.94); background: var(--surface-2); }
-  .bot-nav a.active { color: var(--brand); }
-  .bot-nav a.active svg { transform: translateY(-1px) scale(1.08); }
-  .bot-nav a.active::before { content: ''; position: absolute; top: -5px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--brand); }
-  .bot-nav .bn-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px;
+  .bot-nav a span { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bot-nav a svg { width: 24px; height: 24px; stroke-width: 2.1; transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+  .bot-nav a:active { transform: scale(.94); }
+  .bot-nav a.active { color: var(--purple); background: rgba(15, 23, 42, .07); }
+  .bot-nav a.active svg { transform: scale(1.06); }
+  body.dark .bot-nav a { color: #e2e8f0; }
+  body.dark .bot-nav a.active { color: #c4b5fd; background: rgba(255, 255, 255, .1); }
+  .bot-nav .bn-badge, .top-chat .bn-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px;
     background: #dc2626; color: #fff; font-size: 10px; font-style: normal; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
-  .view { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .toast { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  /* Nút Tin nhắn riêng ở góc phải thanh trên cùng */
+  .top-chat {
+    display: inline-flex; align-items: center; justify-content: center; position: relative; right: auto; bottom: auto; z-index: auto; flex: 0 0 auto; margin-left: auto;
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); box-shadow: none;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s, background .2s, color .2s;
+  }
+  .top-chat svg { width: 22px; height: 22px; }
+  .top-chat:hover { transform: none; box-shadow: none; }
+  .top-chat:active { transform: scale(.92); }
+  .top-chat.active { display: inline-flex; color: var(--purple); background: var(--purple-l); border-color: #c4b5fd; }
+  .top-chat .bn-badge { top: -3px; left: auto; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; line-height: 17px; }
+  body.dark .top-chat { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  .view { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
-html.phone-view .bot-nav { left: max(0px, calc(50% - 215px)); right: max(0px, calc(50% - 215px)); }
+html.phone-view .bot-nav { left: max(12px, calc(50% - 203px)); right: max(12px, calc(50% - 203px)); }
 
 /* ==================== ĐIỆN THOẠI: TIẾN TRÌNH NGANG & CHUYỂN CẢNH MƯỢT ==================== */
 .zc-short, .zc-full, .zc-now { display: none; }
@@ -2588,6 +2884,7 @@ html.phone-view .bot-nav { left: max(0px, calc(50% - 215px)); right: max(0px, ca
   .zc-now.post { border-color: #c4b5fd; background: var(--purple-l); } .zc-now.post .zc-num { background: var(--purple); color: #fff; }
   .zc-now-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 12.6px; color: var(--ink2); }
   .zc-now-txt b { font-size: 13.4px; color: var(--ink); }
+  .zc-now-who { font-style: italic; font-size: 12px; color: var(--ink2); margin-top: 1px; }
   .zc-now-hint { flex-basis: 100%; font-size: 11px; color: var(--ink3); font-style: italic; }
   .zone-det { animation: softIn .28s cubic-bezier(.22, 1, .36, 1); }
 
@@ -2709,10 +3006,12 @@ button.p-step.pick:active { transform: scale(.97); }
       <button type="button" class="btn sm nav-tgl" id="navTgl">Menu</button>
       <div class="top-ctrls" id="topCtrls"></div>
       <div class="top-right" id="topRight"></div>
+      <button type="button" class="top-chat" id="topChat" aria-label="Tin nhắn" title="Tin nhắn"></button>
     </header>
     <section id="view" class="view"></section>
   </main>
   <div id="botNav" class="bot-nav" role="navigation" aria-label="Menu chức năng"></div>
+  <div id="chatMini" class="chat-mini hidden" role="dialog" aria-label="Tin nhắn"></div>
 </div>
 
 <!-- ==================== HỘP THOẠI CHI TIẾT & XÁC NHẬN ==================== -->
@@ -4262,6 +4561,8 @@ button.p-step.pick:active { transform: scale(.97); }
       DB.chats.msgs.forEach(m => { DB.chats.reads[m.from] = DB.chats.reads[m.from] || {}; DB.chats.reads[m.from][m.tid] = m.id; });
     }
     if (!DB.chats.reads || typeof DB.chats.reads !== 'object') DB.chats.reads = {};
+    // Nhóm tự tạo: { id, name, members: [khóa người dùng], created_by, created_at }
+    if (!Array.isArray(DB.chats.groups)) DB.chats.groups = [];
     DB.chats.msgs = DB.chats.msgs.filter(m => m && m.tid && m.from);
   }
 
@@ -4472,6 +4773,7 @@ button.p-step.pick:active { transform: scale(.97); }
     S.arcDq = {};
     S.arcHdOpen = {};
     S.chatTid = null;
+    S.chatMini = false;
     saveCfg();
   }
 
@@ -5535,6 +5837,8 @@ button.p-step.pick:active { transform: scale(.97); }
     const isCtr = u.role === 'contractor';
     const regTotal = isCtr ? (u.people || []).length : 0;
     const chatUnreadCnt = chatUnreadTotal();
+    if (!window.__baseTitle) window.__baseTitle = document.title.replace(/^\(\d+\+?\)\s*/, '');
+    document.title = chatUnreadCnt ? `(${chatUnreadCnt > 99 ? '99+' : chatUnreadCnt}) ${window.__baseTitle}` : window.__baseTitle;
 
     nav.innerHTML = `
       <div class="nav-sec-lbl">Chức năng</div>
@@ -5549,7 +5853,7 @@ button.p-step.pick:active { transform: scale(.97); }
       </a>` : `
       <div class="nav-group ${arcOpen ? 'open' : ''}">
         <a href="javascript:void(0)" data-nav-toggle="arc" class="nav-parent ${onArc ? 'parent-on' : ''}" aria-expanded="${arcOpen}">
-          <span>Kho lưu trữ Hồ sơ</span><span class="nav-caret">${arcOpen ? '▾' : '▸'}</span>
+          <span class="nav-p-start"><span>Kho lưu trữ Hồ sơ</span><span class="nav-caret">${arcOpen ? '▾' : '▸'}</span></span>${arcCnt > 0 ? `<span class="nav-badge soft" title="Tổng: ${arcCnt - arcIntCnt} Hồ sơ Nhà thầu + ${arcIntCnt} Hồ sơ nội bộ">${arcCnt}</span>` : ''}
         </a>
         <div class="nav-sub" ${arcOpen ? '' : 'hidden'}>
           <a href="javascript:void(0)" data-go="#/archive" data-scope="ctr" class="${onArc && arcSc === 'ctr' ? 'active' : ''}">
@@ -5563,14 +5867,10 @@ button.p-step.pick:active { transform: scale(.97); }
         </div>
       </div>`}
       <a href="javascript:void(0)" data-go="#/structure" class="${cur === '#/structure' ? 'active' : ''}">
-        <span>Cấu trúc luân chuyển</span>
+        <span>Quy trình hồ sơ</span>
       </a>
       <a href="javascript:void(0)" data-go="#/contacts" class="${cur === '#/contacts' ? 'active' : ''}">
         <span>Liên hệ</span>
-      </a>
-      <a href="javascript:void(0)" data-go="#/chat" class="${cur === '#/chat' ? 'active' : ''}">
-        <span>Tin nhắn</span>
-        ${chatUnreadCnt > 0 ? `<span class="nav-badge">${chatUnreadCnt > 99 ? '99+' : chatUnreadCnt}</span>` : ''}
       </a>
       ${isCtr ? `
         <a href="javascript:void(0)" data-go="#/registrants" class="${cur === '#/registrants' ? 'active' : ''}">
@@ -5624,9 +5924,41 @@ button.p-step.pick:active { transform: scale(.97); }
       items.push({ k: 'ctr', go: '#/archive', scope: 'ctr', lbl: 'HS Nhà thầu', on: o.onArc && o.arcSc === 'ctr' });
       items.push({ k: 'internal', go: '#/archive', scope: 'internal', lbl: 'HS nội bộ', on: o.onArc && o.arcSc === 'internal' });
     }
-    items.push({ k: 'chat', go: '#/chat', lbl: 'Tin nhắn', badge: o.chatUnreadCnt, on: o.cur === '#/chat' });
+    // Tin nhắn: nút riêng ở góc phải thanh trên cùng (điện thoại)
+    const tc = $('#topChat');
+    if (tc) {
+      const miniOpen = chatMiniOn();
+      tc.classList.toggle('active', o.cur === '#/chat');
+      tc.classList.toggle('open', miniOpen);
+      tc.title = miniOpen ? 'Đóng Tin nhắn' : 'Tin nhắn';
+      const ucnt = o.chatUnreadCnt || 0;
+      const badge = `<i class="bn-badge ${ucnt ? '' : 'zero'}" title="${ucnt ? ucnt + ' tin nhắn chưa đọc' : 'Không có tin nhắn chưa đọc'}">${ucnt > 99 ? '99+' : ucnt}</i>`;
+      tc.innerHTML = (miniOpen
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BN_IC.chat}</svg>`) + badge;
+      tc.setAttribute('aria-label', ucnt ? `Tin nhắn – ${ucnt} chưa đọc` : 'Tin nhắn');
+      tc.onclick = () => {
+        if (!isPhoneLayout()) { if (chatMiniOn()) closeChatMini(); else { S.chatTid = null; openChatMini(); } return; }
+        // Điện thoại: bấm lần 2 (đang ở Tin nhắn) thì thoát về trang trước đó
+        if (S.route === '#/chat') {
+          S.chatTid = null;
+          document.body.classList.remove('chat-thread');
+          S.route = S.chatPrevRoute && S.chatPrevRoute !== '#/chat' ? S.chatPrevRoute : '#/handover';
+          route();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        S.chatPrevRoute = S.route || '#/handover';
+        // Tin nhắn chỉ mở từ nút riêng này (không còn mục trong menu bên)
+        document.body.classList.remove('nav-open');
+        S.chatTid = null;
+        S.route = '#/chat';
+        route();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
     if (o.isCtr) items.push({ k: 'contacts', go: '#/contacts', lbl: 'Liên hệ', on: o.cur === '#/contacts' });
-    const inMenu = !items.some(it => it.on);
+    const inMenu = !items.some(it => it.on) && o.cur !== '#/chat';
     items.push({ k: 'menu', lbl: 'Menu', menu: true, on: inMenu });
     bn.innerHTML = items.map(it => `<a href="javascript:void(0)" class="${it.on ? 'active' : ''}" ${it.menu ? 'data-bn-menu="1"' : `data-bn-go="${it.go}"`} ${it.scope ? `data-bn-scope="${it.scope}"` : ''}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BN_IC[it.k]}</svg>
@@ -5684,6 +6016,8 @@ button.p-step.pick:active { transform: scale(.97); }
       ? `${S.contractorActor.name} (${u.company || u.name})`
       : u.name;
 
+    // Xóa khối tài khoản cũ trong menu bên trước, tránh trùng id #acctWrap khiến nút tên bị kẹt ở góc trên
+    if ($('#sideAcct')) $('#sideAcct').innerHTML = '';
     right.innerHTML = `
       <div class="acct-wrap" id="acctWrap">
         <button type="button" class="acct-btn" id="acctBtn">${esc(dispName)} ▾</button>
@@ -5751,12 +6085,14 @@ button.p-step.pick:active { transform: scale(.97); }
     const sideAcct = $('#sideAcct');
     if (sideAcct) {
       sideAcct.innerHTML = '';
-      if (isPhoneLayout()) {
+      // Trên điện thoại (kể cả khi bật giao diện Máy tính): bỏ nút tên ở góc trên, đưa tài khoản vào menu bên
+      const acctInSide = isPhoneLayout() || isNarrowDevice();
+      if (acctInSide) {
         wrap.classList.remove('open');
         sideAcct.appendChild(wrap);
         sideAcct.onclick = (e) => { if (e.target.closest('button')) document.body.classList.remove('nav-open'); };
       }
-      sideAcct.classList.toggle('hidden', !isPhoneLayout());
+      sideAcct.classList.toggle('hidden', !acctInSide);
     }
 
     if ($('#btnSwitchPerson')) {
@@ -5840,6 +6176,7 @@ button.p-step.pick:active { transform: scale(.97); }
   const chatStore = () => {
     if (!DB.chats || !Array.isArray(DB.chats.msgs)) DB.chats = { msgs: [], reads: {} };
     if (!DB.chats.reads) DB.chats.reads = {};
+    if (!Array.isArray(DB.chats.groups)) DB.chats.groups = [];
     return DB.chats;
   };
   const dmTid = (a, b) => 'dm:' + [a, b].sort().join('|');
@@ -5860,18 +6197,33 @@ button.p-step.pick:active { transform: scale(.97); }
     const ctrs = u.role === 'contractor' ? [] : DB.contractors.filter(c => c.status !== 'locked' && inB(c)).map(c => 'c:' + c.id);
     return { staff: staff.filter(k => k !== me), ctrs: ctrs.filter(k => k !== me) };
   }
+  const chatGroup = (tid) => (String(tid).startsWith('g:') ? chatStore().groups.find(g => String(g.id) === String(tid).slice(2)) || null : null);
+  const chatIsGroup = (tid) => String(tid).startsWith('grp:') || String(tid).startsWith('g:');
   function chatThreadOk(tid) {
     const me = myChatKey();
+    if (tid.startsWith('g:')) { const g = chatGroup(tid); return !!(g && g.members.includes(me)); }
     if (tid.startsWith('grp:')) return !isContractor() && chatBoardIds().includes(Number(tid.slice(4)));
     return tid.startsWith('dm:') && tid.slice(3).split('|').includes(me);
   }
   const chatPeer = (tid) => tid.slice(3).split('|').find(k => k !== myChatKey()) || '';
-  const chatTitle = (tid) => (tid.startsWith('grp:') ? `Nhóm chung – ${boardName(Number(tid.slice(4)))}` : chatName(chatPeer(tid)));
-  const chatThreadSub = (tid) => (tid.startsWith('grp:') ? 'Toàn bộ cán bộ Ban (Nhà thầu không xem được)' : chatSub(chatPeer(tid)));
+  const chatTitle = (tid) => {
+    if (tid.startsWith('g:')) { const g = chatGroup(tid); return g ? g.name : 'Nhóm đã xóa'; }
+    return tid.startsWith('grp:') ? `Nhóm chung – ${boardName(Number(tid.slice(4)))}` : chatName(chatPeer(tid));
+  };
+  const chatThreadSub = (tid) => {
+    if (tid.startsWith('g:')) {
+      const g = chatGroup(tid);
+      if (!g) return '';
+      const names = g.members.map(k => (k === myChatKey() ? 'Bạn' : chatName(k)));
+      return `${g.members.length} thành viên · ${names.slice(0, 4).join(', ')}${names.length > 4 ? '…' : ''}`;
+    }
+    return tid.startsWith('grp:') ? 'Toàn bộ cán bộ Ban (Nhà thầu không xem được)' : chatSub(chatPeer(tid));
+  };
   function myThreads() {
     const C = chatStore();
     const ids = new Set();
     if (!isContractor()) chatBoardIds().forEach(b => ids.add('grp:' + b));
+    C.groups.forEach(g => { if (g.members.includes(myChatKey())) ids.add('g:' + g.id); });
     C.msgs.forEach(m => { if (chatThreadOk(m.tid)) ids.add(m.tid); });
     if (S.chatTid && chatThreadOk(S.chatTid)) ids.add(S.chatTid);
     return Array.from(ids).map(tid => {
@@ -5926,28 +6278,43 @@ button.p-step.pick:active { transform: scale(.97); }
     return chatIsCtr(m.from) && m.by && norm(m.by) !== norm(n) ? `${n} · ${m.by}` : n;
   }
 
-  function renderChatView(v) {
+  function renderChatView(v, opts = {}) {
     const C = chatStore();
     const me = myChatKey();
+    const mini = !!opts.mini; // cửa sổ nhỏ ở góc (máy tính)
     if (S.chatTid && !chatThreadOk(S.chatTid)) S.chatTid = null;
-    if (!S.chatTid && !isPhoneLayout()) {
+    if (!S.chatTid && !isPhoneLayout() && !mini) {
       const first = myThreads()[0];
       if (first) S.chatTid = first.tid;
     }
     const tid = S.chatTid;
+    // Ghi nhớ mốc "chưa đọc" trước khi đánh dấu đã đọc, để tô nổi các tin mới trong cuộc trò chuyện
+    if (tid) {
+      const seen0 = (C.reads[me] || {})[tid] || 0;
+      const hasNew = C.msgs.some(m => m.tid === tid && m.from !== me && !m.sys && m.id > seen0);
+      if (hasNew && (!S.chatNewMark || S.chatNewMark.tid !== tid || S.chatNewMark.from < seen0)) S.chatNewMark = { tid, from: seen0, scroll: true };
+      else if (S.chatNewMark && S.chatNewMark.tid !== tid) S.chatNewMark = null;
+    } else S.chatNewMark = null;
+    const nmk = S.chatNewMark && S.chatNewMark.tid === tid ? S.chatNewMark : null;
     if (tid && chatMarkRead(tid)) setTimeout(renderNav, 0);
     const threads = myThreads();
     const q = norm(S.chatQ || '');
-    const shownThreads = q ? threads.filter(t => norm(chatTitle(t.tid) + ' ' + chatThreadSub(t.tid)).includes(q)) : threads;
+    const unreadMsgs = threads.reduce((n, t) => n + t.unread, 0);
+    const unreadThr = threads.filter(t => t.unread).length;
+    if (!unreadThr) S.chatOnlyUnread = false;
+    const onlyUnread = !!S.chatOnlyUnread;
+    const shownThreads = threads
+      .filter(t => !onlyUnread || t.unread || t.tid === tid)
+      .filter(t => !q || norm(chatTitle(t.tid) + ' ' + chatThreadSub(t.tid)).includes(q));
     const recs = visibleRecords();
     const listHtml = shownThreads.map(t => {
       const last = t.last;
-      const prev = last ? `${last.from === me ? 'Bạn: ' : (t.tid.startsWith('grp:') ? chatName(last.from) + ': ' : '')}${last.text}` : 'Chưa có tin nhắn – bấm để bắt đầu';
-      return `<button type="button" class="chat-th ${t.tid === tid ? 'on' : ''} ${t.unread ? 'unread' : ''} ${t.tid.startsWith('grp:') ? 'grp' : ''}" data-chat-open="${esc(t.tid)}">
-          <span class="cth-top"><b class="cth-name">${esc(chatTitle(t.tid))}</b>${last ? `<span class="cth-time">${esc(chatListTime(last.ts))}</span>` : ''}</span>
+      const prev = last ? (last.sys ? last.text : `${last.from === me ? 'Bạn: ' : (chatIsGroup(t.tid) ? chatName(last.from) + ': ' : '')}${last.text}`) : 'Chưa có tin nhắn – bấm để bắt đầu';
+      return `<button type="button" class="chat-th ${t.tid === tid && !mini ? 'on' : ''} ${t.unread ? 'unread' : ''} ${chatIsGroup(t.tid) ? 'grp' : ''}" data-chat-open="${esc(t.tid)}">
+          <span class="cth-top">${t.unread ? '<i class="cth-dot" aria-label="Chưa đọc"></i>' : ''}${t.tid.startsWith('g:') ? '<i class="cth-grp-ic" aria-hidden="true">👥</i>' : ''}<b class="cth-name">${esc(chatTitle(t.tid))}</b>${last ? `<span class="cth-time">${esc(chatListTime(last.ts))}</span>` : ''}</span>
           <span class="cth-bot"><span class="cth-prev">${esc(prev)}</span>${t.unread ? `<i class="cth-badge">${t.unread > 99 ? '99+' : t.unread}</i>` : ''}</span>
         </button>`;
-    }).join('') || `<div class="chat-empty-list">${q ? 'Không tìm thấy cuộc trò chuyện phù hợp.' : 'Chưa có cuộc trò chuyện nào.'}</div>`;
+    }).join('') || `<div class="chat-empty-list">${q ? 'Không tìm thấy cuộc trò chuyện phù hợp.' : onlyUnread ? 'Không còn tin nhắn chưa đọc 🎉' : 'Chưa có cuộc trò chuyện nào.'}</div>`;
 
     let mainHtml;
     if (!tid) {
@@ -5956,14 +6323,19 @@ button.p-step.pick:active { transform: scale(.97); }
       const ms = C.msgs.filter(m => m.tid === tid);
       let lastDay = '';
       let prevFrom = '';
-      const isGrp = tid.startsWith('grp:');
+      const isGrp = chatIsGroup(tid);
+      const newCnt = nmk ? ms.filter(m => m.from !== me && !m.sys && m.id > nmk.from).length : 0;
+      let divDone = false;
       const body = ms.map(m => {
         const day = chatDay(m.ts);
         let out = '';
         if (day !== lastDay) { out += `<div class="chat-day"><span>${esc(day)}</span></div>`; lastDay = day; prevFrom = ''; }
+        const isNew = !!nmk && m.from !== me && !m.sys && m.id > nmk.from;
+        if (isNew && !divDone) { out += `<div class="chat-new-div" id="chatNewDiv"><span>${newCnt} tin nhắn chưa đọc</span></div>`; divDone = true; prevFrom = ''; }
+        if (m.sys) { prevFrom = ''; return out + `<div class="chat-sys">${esc(m.text)} · ${esc(chatTime(m.ts))}</div>`; }
         const mine = m.from === me;
         const showName = !mine && (isGrp || chatIsCtr(m.from)) && prevFrom !== m.from;
-        out += `<div class="chat-msg ${mine ? 'me' : 'them'} ${prevFrom === m.from ? 'cont' : ''}">
+        out += `<div class="chat-msg ${mine ? 'me' : 'them'} ${prevFrom === m.from ? 'cont' : ''} ${isNew ? 'new' : ''}">
             ${showName ? `<div class="cm-name">${esc(chatAuthor(m))}</div>` : ''}
             <div class="cm-bub">${chatFmt(m.text, recs)}<span class="cm-time">${esc(chatTime(m.ts))}</span></div>
           </div>`;
@@ -5974,20 +6346,31 @@ button.p-step.pick:active { transform: scale(.97); }
         <div class="chat-head">
           <button type="button" class="chat-back" id="chatBack" aria-label="Quay lại danh sách">‹</button>
           <div class="chat-head-txt"><b>${esc(chatTitle(tid))}</b><span>${esc(chatThreadSub(tid))}</span></div>
+          ${tid.startsWith('g:') ? `<button type="button" class="chat-x" data-chat-grp="${esc(tid.slice(2))}" title="Thành viên & cài đặt nhóm" aria-label="Thành viên nhóm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c.6-3 2.9-4.6 6-4.6s5.4 1.6 6 4.6"/><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14.6c1.5.6 2.6 2 3 4.4"/></svg></button>` : ''}
+          ${mini ? '<button type="button" class="chat-x" data-chat-close title="Đóng" aria-label="Đóng">×</button>' : ''}
         </div>
         <div class="chat-msgs" id="chatMsgs">${body || '<div class="chat-hello">Chưa có tin nhắn. Gửi lời chào đầu tiên nhé!</div>'}</div>
         <form class="chat-compose" id="chatForm" autocomplete="off">
-          <textarea id="chatIn" rows="1" maxlength="2000" placeholder="${isPhoneLayout() ? 'Nhập tin nhắn…' : 'Nhập tin nhắn… (gõ số Hồ sơ như TT-26-003 để gắn link) · Enter để gửi, Shift+Enter xuống dòng'}">${esc((S.chatDraft || {})[tid] || '')}</textarea>
+          <textarea id="chatIn" rows="1" maxlength="2000" placeholder="${isPhoneLayout() ? 'Nhập tin nhắn…' : mini ? 'Nhập tin nhắn… (Enter để gửi)' : 'Nhập tin nhắn… (gõ số Hồ sơ như TT-26-003 để gắn link) · Enter để gửi, Shift+Enter xuống dòng'}">${esc((S.chatDraft || {})[tid] || '')}</textarea>
           <button type="submit" class="btn primary chat-send" id="chatSend" aria-label="Gửi">Gửi</button>
         </form>`;
     }
 
     v.innerHTML = `
-      <div class="chat-app ${tid ? 'has-thread' : ''}">
+      <div class="chat-app ${tid ? 'has-thread' : ''} ${mini ? 'mini' : ''}">
         <aside class="chat-side">
           <div class="chat-side-head">
             <b>Tin nhắn</b>
-            <button type="button" class="btn sm primary" id="chatNew">+ Tin nhắn mới</button>
+            <span class="chat-side-acts">
+              <button type="button" class="btn sm" id="chatNewGrpBtn" title="Tạo nhóm trò chuyện">+ Nhóm</button>
+              <button type="button" class="btn sm primary" id="chatNew">${mini ? '+ Mới' : '+ Tin nhắn mới'}</button>
+              ${mini ? '<button type="button" class="chat-x" data-chat-close title="Đóng" aria-label="Đóng">×</button>' : ''}
+            </span>
+          </div>
+          <div class="chat-unread-sum ${unreadMsgs ? 'has' : ''}">${unreadMsgs ? `<i class="cus-dot"></i><span><b>${unreadMsgs > 99 ? '99+' : unreadMsgs}</b> tin chưa đọc · ${unreadThr} cuộc trò chuyện</span>` : '<span>✓ Đã đọc hết tin nhắn</span>'}</div>
+          <div class="chat-flt">
+            <button type="button" class="chat-flt-b ${onlyUnread ? '' : 'on'}" data-chat-flt="all">Tất cả <i>${threads.length}</i></button>
+            <button type="button" class="chat-flt-b unr ${onlyUnread ? 'on' : ''}" data-chat-flt="unread" ${unreadThr ? '' : 'disabled'}>Chưa đọc <i>${unreadThr}</i></button>
           </div>
           <input type="search" id="chatQ" class="chat-q" placeholder="Tìm cuộc trò chuyện…" value="${esc(S.chatQ || '')}">
           <div class="chat-threads">${listHtml}</div>
@@ -5995,27 +6378,37 @@ button.p-step.pick:active { transform: scale(.97); }
         </aside>
         <section class="chat-main">${mainHtml}</section>
       </div>`;
-    document.body.classList.toggle('chat-thread', !!tid);
+    if (!mini) document.body.classList.toggle('chat-thread', !!tid);
 
     const msgs = $('#chatMsgs', v);
-    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+    if (msgs) {
+      msgs.scrollTop = msgs.scrollHeight;
+      const nd = $('#chatNewDiv', v);
+      if (nd && nmk && nmk.scroll) { msgs.scrollTop = Math.max(0, nd.offsetTop - msgs.offsetTop - 12); nmk.scroll = false; }
+    }
     const inp = $('#chatIn', v);
     const grow = () => { if (!inp) return; inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 140) + 'px'; };
     grow();
 
     v.onclick = (e) => {
       const op = e.target.closest('[data-chat-open]');
-      if (op) { S.chatTid = op.dataset.chatOpen; renderChatView(v); renderNav(); if (!isPhoneLayout()) { const i = $('#chatIn'); if (i) i.focus(); } return; }
+      if (op) { S.chatTid = op.dataset.chatOpen; renderChatView(v, opts); renderNav(); if (!isPhoneLayout()) { const i = $('#chatIn'); if (i) i.focus(); } return; }
       const rb = e.target.closest('[data-chat-rec]');
       if (rb) { openRecordModal(Number(rb.dataset.chatRec)); return; }
-      if (e.target.closest('#chatBack')) { S.chatTid = null; renderChatView(v); return; }
+      if (e.target.closest('#chatBack')) { S.chatTid = null; S.chatNewMark = null; renderChatView(v, opts); return; }
+      if (e.target.closest('[data-chat-close]')) { closeChatMini(); return; }
+      const fb = e.target.closest('[data-chat-flt]');
+      if (fb) { S.chatOnlyUnread = fb.dataset.chatFlt === 'unread'; renderChatView(v, opts); return; }
+      const gb = e.target.closest('[data-chat-grp]');
+      if (gb) { openChatGroupModal(Number(gb.dataset.chatGrp)); return; }
+      if (e.target.closest('#chatNewGrpBtn')) { openChatGroupModal(null); return; }
       if (e.target.closest('#chatNew')) openChatNewModal(v);
     };
     const qi = $('#chatQ', v);
     qi.oninput = () => {
       S.chatQ = qi.value;
       const pos = qi.selectionStart;
-      renderChatView(v);
+      renderChatView(v, opts);
       const n = $('#chatQ', v);
       n.focus();
       try { n.setSelectionRange(pos, pos); } catch (_) {}
@@ -6036,7 +6429,7 @@ button.p-step.pick:active { transform: scale(.97); }
         C.reads[me][tid] = m.id;
         if (S.chatDraft) delete S.chatDraft[tid];
         saveDB();
-        renderChatView(v);
+        renderChatView(v, opts);
         renderNav();
         const ni = $('#chatIn', v);
         if (ni) ni.focus();
@@ -6051,6 +6444,7 @@ button.p-step.pick:active { transform: scale(.97); }
     const me = myChatKey();
     const row = (k) => `<button type="button" class="chat-pick" data-chat-pick="${esc(k)}"><b>${esc(chatName(k))}</b><span>${esc(chatSub(k))}</span></button>`;
     UI.openModal('Tin nhắn mới', `
+      <button type="button" class="btn chat-new-grp" id="chatNewGrp">👥 Tạo nhóm mới</button>
       <input type="search" id="chatPickQ" class="chat-q" placeholder="Tìm theo tên, vai trò, Nhà thầu…" autocomplete="off">
       <div id="chatPickList" class="chat-pick-list">
         ${dir.staff.length ? `<div class="chat-pick-lbl">Ban Quản lý (${dir.staff.length})</div>${dir.staff.map(row).join('')}` : ''}
@@ -6064,13 +6458,136 @@ button.p-step.pick:active { transform: scale(.97); }
     };
     if (!isPhoneLayout()) setTimeout(() => { const i = $('#chatPickQ'); if (i) i.focus(); }, 60);
     body.onclick = (e) => {
+      if (e.target.closest('#chatNewGrp')) { openChatGroupModal(null); return; }
       const b = e.target.closest('[data-chat-pick]');
       if (!b) return;
-      S.chatTid = dmTid(me, b.dataset.chatPick);
       UI.closeModal();
-      S.route = '#/chat';
-      route();
-      setTimeout(() => { const i = $('#chatIn'); if (i) i.focus(); }, 80);
+      chatGoto(dmTid(me, b.dataset.chatPick));
+    };
+  }
+
+  // Mở một cuộc trò chuyện: điện thoại → trang Tin nhắn; máy tính → cửa sổ nhỏ ở góc
+  function chatGoto(tid) {
+    S.chatTid = tid;
+    if (isPhoneLayout()) { S.route = '#/chat'; route(); } else openChatMini();
+    setTimeout(() => { const i = $('#chatIn'); if (i) i.focus(); }, 80);
+  }
+  const chatMiniOn = () => !!S.chatMini && !isPhoneLayout() && !!currentUser();
+  function renderChatMini() {
+    const w = $('#chatMini');
+    if (!w) return;
+    document.body.classList.toggle('chat-mini-open', chatMiniOn());
+    if (!chatMiniOn()) { w.classList.add('hidden'); w.innerHTML = ''; w.onclick = null; return; }
+    const wasHidden = w.classList.contains('hidden');
+    w.classList.remove('hidden');
+    if (wasHidden) { w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
+    renderChatView(w, { mini: true });
+  }
+  function openChatMini() { S.chatMini = true; renderChatMini(); renderNav(); }
+  function closeChatMini() { S.chatMini = false; S.chatNewMark = null; renderChatMini(); renderNav(); }
+  // Bấm ra ngoài cửa sổ Tin nhắn thì tự đóng (trừ khi bấm trong hộp thoại mở từ Tin nhắn)
+  document.addEventListener('pointerdown', (e) => {
+    if (!chatMiniOn()) return;
+    const t = e.target;
+    if (!(t instanceof Element) || !t.isConnected) return;
+    if (t.closest('#chatMini, #topChat, .modal, .toast')) return;
+    closeChatMini();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chatMiniOn() && !document.querySelector('.modal:not(.hidden)')) closeChatMini();
+  });
+
+  // Ghi một dòng thông báo hệ thống trong cuộc trò chuyện (tạo nhóm, thêm/bớt thành viên…)
+  function chatSysMsg(tid, text) {
+    const C = chatStore();
+    const me = myChatKey();
+    const m = { id: DB.nextId++, tid, from: me, by: '', text, ts: Date.now(), sys: true };
+    C.msgs.push(m);
+    C.reads[me] = C.reads[me] || {};
+    C.reads[me][tid] = m.id;
+  }
+
+  // Tạo nhóm mới (gid = null) hoặc xem / sửa thành viên nhóm đã có
+  function openChatGroupModal(gid) {
+    const C = chatStore();
+    const me = myChatKey();
+    const g = gid ? C.groups.find(x => Number(x.id) === Number(gid)) : null;
+    if (gid && !g) { toast('Nhóm không còn tồn tại'); return; }
+    const dir = chatDirectory();
+    const cur = new Set(g ? g.members.filter(k => k !== me) : []);
+    const extra = g ? g.members.filter(k => k !== me && !dir.staff.includes(k) && !dir.ctrs.includes(k)) : [];
+    const row = (k) => `<label class="chat-pick chk"><input type="checkbox" value="${esc(k)}" ${cur.has(k) ? 'checked' : ''}><span class="cp-txt"><b>${esc(chatName(k))}</b><span>${esc(chatSub(k))}</span></span></label>`;
+    const sec = (lbl, ks) => (ks.length ? `<div class="chat-pick-lbl">${lbl} (${ks.length})</div>${ks.map(row).join('')}` : '');
+    UI.openModal(g ? `Nhóm – ${g.name}` : 'Tạo nhóm mới', `
+      <form id="chatGrpForm" class="chat-grp-form" autocomplete="off">
+        <label class="fld"><span>Tên nhóm <span class="req">*</span></span><input name="gname" maxlength="80" required value="${esc(g ? g.name : '')}" placeholder="VD: Nhóm HS Thanh toán – Khối A"></label>
+        <div class="chat-grp-cnt" id="chatGrpCnt"></div>
+        <input type="search" id="chatPickQ" class="chat-q" placeholder="Tìm thành viên theo tên, vai trò, Nhà thầu…">
+        <div id="chatPickList" class="chat-pick-list">
+          ${sec('Ban Quản lý', dir.staff)}${sec('Nhà thầu', dir.ctrs)}${sec('Thành viên khác', extra)}
+          ${dir.staff.length || dir.ctrs.length || extra.length ? '' : '<div class="small muted" style="padding:12px">Chưa có ai để thêm.</div>'}
+        </div>
+        <div class="form-acts">
+          ${g ? '<button type="button" class="btn danger" id="chatGrpLeave" style="margin-right:auto">Rời nhóm</button>' : ''}
+          <button type="button" class="btn" id="chatGrpCancel">Hủy</button>
+          <button type="submit" class="btn primary">${g ? 'Lưu thay đổi' : 'Tạo nhóm'}</button>
+        </div>
+      </form>`);
+    const body = $('#modalBody');
+    body.onclick = null;
+    const form = $('#chatGrpForm');
+    const picked = () => $$('#chatPickList input[type=checkbox]:checked').map(i => i.value);
+    const updCnt = () => { $('#chatGrpCnt').textContent = `Đã chọn ${picked().length} người (cộng thêm bạn = ${picked().length + 1} thành viên)`; };
+    updCnt();
+    form.onchange = updCnt;
+    $('#chatPickQ').oninput = (e) => {
+      const nq = norm(e.target.value);
+      $$('#chatPickList .chat-pick').forEach(b => { b.style.display = !nq || norm(b.textContent).includes(nq) ? '' : 'none'; });
+    };
+    if (!g && !isPhoneLayout()) setTimeout(() => { const i = form.querySelector('[name=gname]'); if (i) i.focus(); }, 60);
+    $('#chatGrpCancel').onclick = () => UI.closeModal();
+    const myName = chatName(me);
+    if ($('#chatGrpLeave')) $('#chatGrpLeave').onclick = () => {
+      const tid = 'g:' + g.id;
+      chatSysMsg(tid, `${myName} đã rời nhóm`);
+      g.members = g.members.filter(k => k !== me);
+      if (!g.members.length) C.groups = C.groups.filter(x => x !== g);
+      if (S.chatTid === tid) S.chatTid = null;
+      saveDB();
+      UI.closeModal();
+      toast(`Đã rời nhóm "${g.name}"`);
+      renderNav();
+      if (S.route === '#/chat') route();
+      renderChatMini();
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const name = String(form.gname.value || '').trim().replace(/\s+/g, ' ');
+      const others = picked();
+      if (!name) { toast('Vui lòng nhập tên nhóm'); return; }
+      if (!others.length) { toast('Chọn ít nhất 1 thành viên cho nhóm'); return; }
+      let tid;
+      if (!g) {
+        const ng = { id: DB.nextId++, name, members: [me, ...others], created_by: me, created_at: Date.now() };
+        C.groups.push(ng);
+        tid = 'g:' + ng.id;
+        chatSysMsg(tid, `${myName} đã tạo nhóm "${name}" với ${others.map(chatName).join(', ')}`);
+        toast(`Đã tạo nhóm "${name}"`);
+      } else {
+        tid = 'g:' + g.id;
+        const before = g.members.filter(k => k !== me);
+        const added = others.filter(k => !before.includes(k));
+        const removed = before.filter(k => !others.includes(k));
+        if (name !== g.name) chatSysMsg(tid, `${myName} đã đổi tên nhóm thành "${name}"`);
+        if (added.length) chatSysMsg(tid, `${myName} đã thêm ${added.map(chatName).join(', ')} vào nhóm`);
+        if (removed.length) chatSysMsg(tid, `${myName} đã xóa ${removed.map(chatName).join(', ')} khỏi nhóm`);
+        g.name = name;
+        g.members = [me, ...others];
+        toast('Đã lưu thông tin nhóm');
+      }
+      saveDB();
+      UI.closeModal();
+      chatGoto(tid);
     };
   }
 
@@ -6092,7 +6609,13 @@ button.p-step.pick:active { transform: scale(.97); }
       renderChatView($('#view'));
       if (focused && $('#chatIn')) $('#chatIn').focus();
     }
-    const out = fresh.filter(m => !(S.route === '#/chat' && m.tid === S.chatTid));
+    if (chatMiniOn()) {
+      const inp = $('#chatIn');
+      const focused = inp && document.activeElement === inp;
+      renderChatMini();
+      if (focused && $('#chatIn')) $('#chatIn').focus();
+    }
+    const out = fresh.filter(m => !m.sys && !((S.route === '#/chat' || chatMiniOn()) && m.tid === S.chatTid));
     if (out.length) toast(`Tin nhắn mới từ ${chatAuthor(out[out.length - 1])}: ${out[out.length - 1].text.slice(0, 60)}`);
   });
 
@@ -6106,6 +6629,8 @@ button.p-step.pick:active { transform: scale(.97); }
     v.onclick = null;
     v.onchange = null;
     v.onkeydown = null;
+    // Máy tính: Tin nhắn mở trong cửa sổ nhỏ ở góc, không chiếm cả trang
+    if (S.route === '#/chat' && !isPhoneLayout()) { S.route = '#/handover'; S.chatMini = true; }
     const r = S.route || '#/handover';
     if (r === '#/structure') renderStructureView(v);
     else if (r === '#/contacts') renderContactsView(v);
@@ -6115,6 +6640,7 @@ button.p-step.pick:active { transform: scale(.97); }
     else if (r === '#/chat') renderChatView(v);
     else renderHandoverView(v);
     if (r !== '#/chat') document.body.classList.remove('chat-thread');
+    renderChatMini();
   }
 
   function showLogin() {
@@ -6288,7 +6814,7 @@ button.p-step.pick:active { transform: scale(.97); }
         </div>
         <div class="zc-now ${zoneCls(nowZ) || 'idle'}">
           <span class="zc-num">${zoneCls(nowZ) === 'done' ? '✓' : nowZ}</span>
-          <div class="zc-now-txt"><b>Bước ${nowZ}/5 · ${esc(nowItem.t)}</b><span>${esc(zoneSub(nowZ))}</span></div>
+          <div class="zc-now-txt"><b>Bước ${nowZ}/5 · ${esc(nowItem.t)}</b><span>${esc(zoneSub(nowZ))}</span>${anonActor(rec.holder) ? `<i class="zc-now-who">Người xử lý: ${esc(anonActor(rec.holder))}</i>` : ''}</div>
           <span class="zc-now-hint">Bấm từng bước để xem lịch sử</span>
         </div>`;
 
@@ -6529,14 +7055,14 @@ button.p-step.pick:active { transform: scale(.97); }
         ${buildQsPostTrackPanel()}
         ${buildArchivePanel()}
         <form class="form" id="recForm">
-          ${buildField('doc_no', 'Số Hồ sơ <span class="req">*</span>', `<input name="doc_no" id="recDocNoIn" required value="${esc(draft.doc_no || '')}" ${editable ? '' : 'disabled'}>${isNew && editable ? '<div class="small muted" style="margin-top:3px">Tự động theo Loại Hồ sơ: TT (Thanh toán), HX (Hiện trường), KH (Khác) – năm – số thứ tự</div>' : ''}`)}
+          ${buildField('doc_no', 'Số Hồ sơ <span class="req">*</span>', `<input name="doc_no" id="recDocNoIn" required title="Tự động theo Loại Hồ sơ: TT (Thanh toán), HX (Hiện trường), KH (Khác) – năm – số thứ tự" value="${esc(draft.doc_no || '')}" ${editable ? '' : 'disabled'}>`, false, 'data-w="h"')}
+          ${buildField('doc_type', 'Loại Hồ sơ', `<select name="doc_type" ${editable ? '' : 'disabled'}>${DOC_TYPES.map(dt => `<option value="${esc(dt)}" ${curDocType === dt ? 'selected' : ''}>${esc(dt)}</option>`).join('')}</select>`, false, 'data-w="h"')}
+          ${buildField('category', 'Phân loại tài liệu', `<select name="category" id="recCatSel" ${editable ? '' : 'disabled'}>${catsForDocType(curDocType).map(c => `<option value="${esc(c)}" ${curCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`, false, `id="catFld" data-w="${curDocType === SITE_DOC_TYPE ? 'h' : 'f'}"`)}
+          ${buildField('bb_code', 'Mã Biên Bản', `<input name="bb_code" id="recBbIn" autocomplete="off" value="${esc(draft.bb_code || '')}" ${editable ? '' : 'disabled'}>`, false, `id="bbFld" data-w="h" ${curDocType === SITE_DOC_TYPE ? '' : 'style="display:none"'}`)}
           ${buildField('contractor', 'Nhà thầu <span class="req">*</span>', `<input name="contractor" required autocomplete="off" value="${esc(draft.contractor || '')}" ${!editable ? 'disabled' : (isCtr && !isAdm ? 'readonly' : '')} placeholder="Nhập tên đơn vị Nhà thầu">`)}
-          ${buildField('contract', 'Số Hợp đồng <span class="req">*</span>', `<input name="contract" id="recHdIn" list="recHdList" required autocomplete="off" value="${esc(draft.contract || '')}" ${editable ? '' : 'disabled'} placeholder="Chọn Hợp đồng đã có hoặc nhập mới"><datalist id="recHdList"></datalist><div id="recHdHint" class="small muted" style="margin-top:3px"></div>`)}
+          ${buildField('contract', 'Số Hợp đồng <span class="req">*</span>', `<input name="contract" id="recHdIn" list="recHdList" required autocomplete="off" value="${esc(draft.contract || '')}" ${editable ? '' : 'disabled'} placeholder="Chọn Hợp đồng đã có hoặc nhập mới"><datalist id="recHdList"></datalist><div id="recHdHint" class="small muted" style="margin-top:3px"></div>`, false, `id="hdFld" data-w="${curDocType === PAY_DOC_TYPE ? 'l' : 'f'}"`)}
+          ${buildField('pay_round', 'Đợt <span class="req">*</span>', `<input name="pay_round" id="recRoundSel" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" value="${esc(draft.pay_round || '')}" ${editable ? '' : 'disabled'}>`, false, `id="roundFld" data-w="s" ${curDocType === PAY_DOC_TYPE ? '' : 'style="display:none"'}`)}
           ${buildField('contract_name', 'Tên Hợp đồng <span class="req">*</span>', `<input name="contract_name" id="recHdNameIn" required autocomplete="off" value="${esc(draft.contract_name || '')}" ${editable ? '' : 'disabled'} placeholder="VD: Hợp đồng thi công gói thầu XL-01">`)}
-          ${buildField('doc_type', 'Loại Hồ sơ', `<select name="doc_type" ${editable ? '' : 'disabled'}>${DOC_TYPES.map(dt => `<option value="${esc(dt)}" ${curDocType === dt ? 'selected' : ''}>${esc(dt)}</option>`).join('')}</select>`)}
-          ${buildField('category', 'Phân loại tài liệu', `<select name="category" id="recCatSel" ${editable ? '' : 'disabled'}>${catsForDocType(curDocType).map(c => `<option value="${esc(c)}" ${curCat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`)}
-          ${buildField('pay_round', 'Đợt <span class="req">*</span>', `<input name="pay_round" id="recRoundSel" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" value="${esc(draft.pay_round || '')}" ${editable ? '' : 'disabled'}>`, false, `id="roundFld" ${curDocType === PAY_DOC_TYPE ? '' : 'style="display:none"'}`)}
-          ${buildField('bb_code', 'Mã Biên Bản', `<input name="bb_code" id="recBbIn" autocomplete="off" value="${esc(draft.bb_code || '')}" ${editable ? '' : 'disabled'}>`, false, `id="bbFld" ${curDocType === SITE_DOC_TYPE ? '' : 'style="display:none"'}`)}
           ${buildField('amount', 'Giá trị đề nghị (VNĐ)', `<input name="amount" id="amtIn" inputmode="numeric" value="${amtInit ? fmtMoney(amtInit) : ''}" ${editable ? '' : 'disabled'} placeholder="VD: 8.500.000.000"><div id="amtWordsLive" class="vnd-words-live">Bằng chữ: ${esc(numToWords(amtInit))}</div>`, false, `id="amtFld" ${amtVisible(curDocType) ? '' : 'style="display:none"'}`)}
           ${buildField('file_name', 'File đính kèm', `<div style="display:flex;gap:6px"><input name="file_name" id="fileNameIn" style="flex:1" value="${esc(draft.file_name || '')}" ${editable ? '' : 'disabled'} placeholder="Tên file PDF / Excel…">${editable ? '<button type="button" class="btn sm" id="btnPickFile">Chọn file</button><input type="file" id="hiddenFileIn" class="hidden">' : ''}</div>`)}
           ${buildField('note', 'Ghi chú / Nội dung trình', `<textarea name="note" rows="2" ${editable ? '' : 'disabled'}>${esc(draft.note || '')}</textarea>`, true)}
@@ -6635,6 +7161,9 @@ button.p-step.pick:active { transform: scale(.97); }
         if (fld) fld.style.display = amtVisible(dtSel.value) ? '' : 'none';
         const bbFld = $('#bbFld');
         if (bbFld) bbFld.style.display = dtSel.value === SITE_DOC_TYPE ? '' : 'none';
+        // Bố cục gọn: ô đứng một mình thì kéo hết hàng
+        if ($('#catFld')) $('#catFld').dataset.w = dtSel.value === SITE_DOC_TYPE ? 'h' : 'f';
+        if ($('#hdFld')) $('#hdFld').dataset.w = dtSel.value === PAY_DOC_TYPE ? 'l' : 'f';
         // Hồ sơ mới: tự đánh lại Số Hồ sơ theo Loại (giữ nguyên nếu người dùng đã tự nhập số khác mẫu)
         const dnIn = $('#recDocNoIn');
         if (isNew && dnIn && !dnIn.disabled && (!dnIn.value.trim() || AUTO_DOC_NO_RE.test(dnIn.value.trim()))) {
@@ -7489,58 +8018,48 @@ button.p-step.pick:active { transform: scale(.97); }
         .filter(Boolean)
     ));
 
-    const renderNodeCard = (nd, inBranch) => {
+    const slaOf = (nd) => nd ? Number(nd.sla || 0) : 0;
+    // Danh sách người phụ trách hiển thị trên khối
+    const nodePeople = (nd) => {
+      const arr = Array.from(new Set([nd.approver, ...(nd.members || [])].filter(Boolean)));
+      return arr;
+    };
+    const qtPeople = (nd) => {
+      const ppl = nodePeople(nd);
+      if (!ppl.length) return '<span class="qt-sub-it">👤 Chưa gán</span>';
+      const shown = ppl.slice(0, 3);
+      const more = ppl.length - shown.length;
+      const full = ppl.join(', ');
+      return `<span class="qt-sub-it qt-ppl" title="${esc(full)}"><i>👤</i><span class="ppl-full">${shown.map(n => esc(n)).join(', ')}</span>${more > 0 ? `<em class="ppl-full">+${more}</em>` : ''}<span class="ppl-short">${esc(ppl[0])}</span>${ppl.length > 1 ? `<em class="ppl-short">+${ppl.length - 1}</em>` : ''}</span>`;
+    };
+    const qtNode = (nd) => {
       if (!nd) return '';
-      const isCtrNode = nd.id === 'B1';
       const meta = nodeMeta(nd);
-      const slaVal = Number(nd.sla || 0);
-      const slaPct = Math.min(100, Math.round((slaVal / totalSla) * 100));
-      const membersList = isCtrNode && isCtr ? [u.company || u.name] : (nd.members || []);
-      const appOpts = Array.from(new Set([nd.approver, ...boardStaffNames, ...membersList].filter(Boolean)));
-
+      const isCtrNode = nd.id === 'B1';
+      const ctrList = isCtrNode && isCtr ? [u.company || u.name] : (nd.members || []);
+      const sub = isCtrNode
+        ? (isCtr
+            ? `<span class="qt-sub-it">Đơn vị: ${esc(ctrList[0] || '—')}</span>`
+            : `<button type="button" class="qt-link-btn" data-ctr-list="1">${ctrList.length} Nhà thầu ›</button>`)
+        : `<span class="qt-sub-it" title="Thời hạn xử lý (SLA)">⏱ ${slaOf(nd)} ngày</span>${qtPeople(nd)}`;
       return `
-        <div class="tree-node ${inBranch ? 'in-branch' : ''}" style="--nd-c:${esc(nd.color || '#1b64be')}" data-nd="${esc(nd.id)}">
-          <div class="tn-head">
-            <div><span class="tn-code">${esc(nd.id)}</span><span class="tn-title">${esc(nd.name)}</span></div>
-            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-              <button type="button" class="tn-cnt-btn" data-jump-tab="${meta.tab}" title="Xem danh sách Hồ sơ tại khâu này">${meta.cnt} Hồ sơ</button>
-              ${canEditSt ? `<button type="button" class="btn xs" data-ed-nd="${esc(nd.id)}">Sửa</button>` : ''}
-              ${canEditSt && nd.id !== 'B1' ? `<button type="button" class="btn xs danger" data-del-nd="${esc(nd.id)}">Xóa</button>` : ''}
-            </div>
-          </div>
-          ${nd.note ? `<div class="tn-meta">${esc(nd.note)}</div>` : ''}
-          ${!isCtrNode ? `
-            <div class="tn-controls">
-              <span class="tn-ctrl-item">
-                <span>SLA:</span>
-                ${canEditSt
-                  ? `<input type="number" min="0" max="60" class="tn-inline-in" data-sla-nd="${esc(nd.id)}" value="${slaVal}" title="Chỉnh số ngày SLA trực tiếp">`
-                  : `<b>${slaVal}</b>`}
-                <span>ngày</span>
-              </span>
-              <span class="tn-ctrl-item">
-                <span>Người duyệt:</span>
-                ${canEditSt
-                  ? `<select class="tn-inline-sel" data-app-nd="${esc(nd.id)}" title="Đổi người duyệt trực tiếp">
-                      <option value="">— Chưa gán —</option>
-                      ${appOpts.map(nm => `<option value="${esc(nm)}" ${nd.approver === nm ? 'selected' : ''}>${esc(nm)}</option>`).join('')}
-                    </select>`
-                  : `<b>${esc(nd.approver || '—')}</b>`}
-              </span>
-            </div>
-            ${slaVal > 0 ? `<div class="tn-sla-bar" title="Tỷ trọng thời gian SLA"><span style="width:${slaPct}%"></span></div>` : ''}
-            <div class="tn-members">
-              ${membersList.map(m => `<span class="pill neutral">${esc(m)}${canEditSt ? `<button type="button" class="pill-x" data-rm-mem="${esc(nd.id)}" data-mem="${esc(m)}">×</button>` : ''}</span>`).join('')}
-            </div>` : `
-            <div class="tn-scroll">
-              ${membersList.length ? membersList.map(m => `<div class="tn-ctr-row">
-                <span>${esc(m)}</span>
-                ${canEditSt ? `<button type="button" class="btn xs danger" data-rm-mem="${esc(nd.id)}" data-mem="${esc(m)}">×</button>` : ''}
-              </div>`).join('') : '<div class="small muted" style="padding:6px">Chưa có Nhà thầu nào</div>'}
-            </div>
-            ${!isCtr ? `<button type="button" class="btn sm teal" id="btnAddCtrNode" style="width:100%;margin-top:8px">+ Thêm Nhà thầu</button>` : ''}`}
+        <div class="qt-node ${canEditSt ? 'editable' : ''}" style="--nd-c:${esc(nd.color || '#1b64be')}" data-nd="${esc(nd.id)}" ${canEditSt ? `data-ed-nd="${esc(nd.id)}" role="button" tabindex="0"` : ''} title="${esc(nd.note || nd.name)}${canEditSt ? ' · Bấm để sửa' : ''}">
+          <span class="qt-code">${esc(nd.id)}</span>
+          <div class="qt-main"><b>${esc(nd.name)}</b><div class="qt-sub">${sub}</div></div>
+          <button type="button" class="qt-cnt ${meta.cnt ? '' : 'zero'}" data-jump-tab="${meta.tab}" title="Xem ${meta.cnt} Hồ sơ đang ở khâu này">${meta.cnt}<small>HS</small></button>
         </div>`;
     };
+    const qtLink = (txt, both, txtL) => `<div class="qt-link ${both ? 'both' : ''}"><em></em>${txtL ? `<span class="ql-l">${esc(txtL)}</span>` : ''}<span class="ql-r">${esc(txt)}</span></div>`;
+    const qtFork = (kind, txt) => `<div class="qt-fork ${kind}" aria-hidden="true"><b class="l"></b><b class="r"></b><b class="rail"></b><b class="c"></b><span>${txt}</span></div>`;
+    const qtStage = (num, title, sla, cls, body, extra) => `
+      <section class="qt-stage ${cls}">
+        <div class="qt-st-head">
+          <span class="qt-st-num">${num}</span><b>${title}</b>
+          ${sla != null ? `<span class="qt-st-sla">${sla} ngày</span>` : ''}${extra || ''}
+        </div>
+        <div class="qt-st-body">${body}</div>
+      </section>`;
+    const qtArrow = (txt, cls) => `<div class="qt-arrow ${cls || ''}"><i></i><span>${txt}</span></div>`;
 
     const jumpToTab = (tab, postSub) => {
       S.tab = tab;
@@ -7549,146 +8068,88 @@ button.p-step.pick:active { transform: scale(.97); }
       S.route = '#/handover';
       route();
     };
+    const inFlow = vis.filter(r => r.stage !== 'done').length;
+    const postOpen = postPending + postQsMgr + postAuditCnt;
 
     v.innerHTML = `
       <div class="ho-head">
         <div>
-          <h2 class="ho-title">Cấu trúc luân chuyển – ${esc(board.name)}</h2>
-          <div class="ho-sub">Sơ đồ cây phân nhánh từ đáy (<b>B1 – Nhà thầu</b>) đi lên đến đỉnh (<b>Hoàn thành</b> → <b>5. Hậu kiểm</b>)</div>
+          <h2 class="ho-title">Quy trình hồ sơ – ${esc(board.name)}</h2>
+          <div class="ho-sub">Luồng đi từ dưới lên: Nhà thầu nộp → Hoàn thành → Hậu kiểm · Bấm vào số để xem danh sách</div>
         </div>
         <div class="ho-head-acts">
           ${canEditSt ? '<button type="button" class="btn primary" id="stAddNode">+ Thêm bộ phận</button>' : ''}
         </div>
       </div>
 
-      <div class="tree-legend">
-        <div>Chiều luân chuyển: <b>từ đáy đi lên đỉnh (▲)</b> · Bấm vào nhãn số Hồ sơ trên từng nút để lọc nhanh danh sách</div>
-        <div class="tree-legend-pills">
-          <span class="pill info">Luồng thẳng Quản trị: ${slaDirect} ngày SLA</span>
-          <span class="pill teal">Luồng qua QS: ${slaWithQs} ngày SLA</span>
-          <span class="pill purple">5. Hậu kiểm: ${postPending + postQsMgr + postAuditCnt} đang theo dõi · ${postDoneCnt} đã xong</span>
-        </div>
+      <div class="qt-sum">
+        <div class="qt-sum-it"><b>${inFlow}</b><span>Đang xử lý</span></div>
+        <div class="qt-sum-it"><b>${slaDirect}<small> ngày</small></b><span>SLA thẳng</span></div>
+        <div class="qt-sum-it teal"><b>${slaWithQs}<small> ngày</small></b><span>SLA qua QS</span></div>
+        <div class="qt-sum-it ok"><b>${doneCnt}</b><span>Hoàn thành</span></div>
       </div>
 
-      <div class="tree-canvas">
-        <div class="tree-wrap">
-          <!-- TẦNG ĐỈNH 2: NHÁNH CÂY 5. HẬU KIỂM (HỒ SƠ QUA QS) -->
-          <div class="tree-post-fork">
-            <div class="tp-branch">
-              <button type="button" class="tp-leaf" data-jump-post="pending_assign">
-                <b>${postPending}</b>
-                <span>Chờ BP QS nhận theo dõi</span>
-                <small>BP QS tự bấm nhận · QL QS theo dõi</small>
-              </button>
-            </div>
-            <div class="tp-branch">
-              <button type="button" class="tp-leaf" data-jump-post="qs_mgr">
-                <b>${postQsMgr}</b>
-                <span>Theo dõi tại Quản lý QS</span>
-                <small>BP QS cập nhật 6 bước tiến độ</small>
-              </button>
-            </div>
-            <div class="tp-branch">
-              <button type="button" class="tp-leaf" data-jump-post="post_audit">
-                <b>${postAuditCnt}</b>
-                <span>Theo dõi tại BP Hậu kiểm</span>
-                <small>Đã xong theo dõi: ${postDoneCnt} Hồ sơ</small>
-              </button>
-            </div>
-          </div>
+      <div class="qt-flow">
+        ${qtStage(5, 'Hậu kiểm', null, 'st5', `
+          <div class="qt-post">
+            <button type="button" class="qt-post-it" data-jump-post="pending_assign"><b>${postPending}</b><span>Chờ BP QS nhận</span></button>
+            <button type="button" class="qt-post-it" data-jump-post="qs_mgr"><b>${postQsMgr}</b><span>Tại Quản lý QS</span></button>
+            <button type="button" class="qt-post-it" data-jump-post="post_audit"><b>${postAuditCnt}</b><span>Tại BP Hậu kiểm</span></button>
+          </div>`, `<span class="qt-st-note">${postOpen} đang theo dõi · ${postDoneCnt} xong</span>`)}
 
-          <div class="tree-stem purple">
-            <span class="st-arr">▲</span>
-            <span class="st-lbl">5. Hậu kiểm · Phân nhánh cho Hồ sơ đi qua QS</span>
-            <span class="st-ln"></span>
-          </div>
+        ${qtArrow('Chỉ Hồ sơ đã qua QS', 'post')}
 
-          <!-- TẦNG ĐỈNH 1: HOÀN THÀNH (XONG) -->
-          <div class="tree-node" style="--nd-c:#16a34a;cursor:pointer" id="nodeDoneTop">
-            <div class="tn-head">
-              <div><span class="tn-code">XONG</span><span class="tn-title">Hoàn thành (Xong) · Trả kết quả cho Nhà thầu</span></div>
-              <span class="pill ok">${doneCnt} Hồ sơ</span>
-            </div>
-            <div class="tn-meta">Hành chính xác nhận trả kết quả cuối cùng; Hồ sơ có đi qua QS tự động mở nhánh <b>5. Hậu kiểm</b> ở trên</div>
-          </div>
+        ${qtStage(4, 'Quản trị xác nhận · Hoàn thành', slaOf(b7), 'st4', `
+          <button type="button" class="qt-done" id="nodeDoneTop" title="Xem Hồ sơ đã hoàn thành">
+            <span class="qt-done-ic">✓</span><b>Hoàn thành</b><span class="qt-cnt ${doneCnt ? '' : 'zero'}">${doneCnt}<small>HS</small></span>
+          </button>
+          ${qtLink('Trả kết quả cho Nhà thầu')}
+          ${qtNode(b7)}
+          ${extraNodes.map(n => qtNode(n)).join('')}`)}
 
-          <div class="tree-stem">
-            <span class="st-arr">▲</span>
-            <span class="st-lbl">Chuyển Hành chính trả kết quả cuối</span>
-            <span class="st-ln"></span>
-          </div>
+        ${qtFork('merge', 'Trình Quản trị xác nhận')}
 
-          ${extraNodes.length ? `
-            <div class="tree-extra-row">${extraNodes.map(n => renderNodeCard(n, false)).join('')}</div>
-            <div class="tree-stem"><span class="st-arr">▲</span><span class="st-ln"></span></div>` : ''}
-
-          <!-- TẦNG 5: KHÂU 4 · QUẢN LÝ (HỢP LƯU 2 NHÁNH) -->
-          ${renderNodeCard(b7, false)}
-
-          <div class="tree-stem">
-            <span class="st-arr">▲</span>
-            <span class="st-ln" style="height:18px"></span>
-          </div>
-
-          <!-- TẦNG 4: PHÂN NHÁNH 2 CỘT DẠNG CÂY (HIỆN TRƯỜNG ↔ QS) -->
-          <div class="tree-split">
-            <div class="tree-col left-col">
-              <span class="col-top-tag">▲ Đi thẳng Quản trị</span>
-              <div class="tree-branch-grp site-grp">
-                <div class="tbg-title"><span style="color:#4338ca">2. Nhánh Hiện Trường</span><span class="pill info">${(b3 ? Number(b3.sla || 0) : 0) + (b4 ? Number(b4.sla || 0) : 0)} ngày SLA</span></div>
-                ${renderNodeCard(b4, true)}
-                <div class="tree-stem two-way">
-                  <span class="st-arr">▲</span>
-                  <span class="st-lbl">Trình duyệt · Giao kiểm tra ▼</span>
-                  <span class="st-ln"></span>
-                </div>
-                ${renderNodeCard(b3, true)}
-              </div>
-              <span class="col-bot-stem"></span>
-              <span class="col-bot-rail"></span>
-            </div>
-
-            <div class="tree-bridge-col">
-              <div class="tree-bridge" title="Quản lý Hiện trường có thể chuyển sang nhánh Quản lý QS">
-                <span class="tree-bridge-lbl">Chuyển qua<br>nhánh QS</span>
-                <div class="tree-bridge-line"><span class="bl"></span><span class="ba">▶</span></div>
-              </div>
-            </div>
-
-            <div class="tree-col right-col">
-              <span class="col-top-tag">▲ Qua QS → Quản trị</span>
-              <div class="tree-branch-grp qs-grp">
-                <div class="tbg-title"><span style="color:#0f766e">3. Nhánh QS</span><span class="pill teal">${(b5 ? Number(b5.sla || 0) : 0) + (b6 ? Number(b6.sla || 0) : 0)} ngày SLA</span></div>
-                ${renderNodeCard(b6, true)}
-                <div class="tree-stem two-way">
-                  <span class="st-arr">▲</span>
-                  <span class="st-lbl">Trình duyệt · Giao kiểm tra ▼</span>
-                  <span class="st-ln"></span>
-                </div>
-                ${renderNodeCard(b5, true)}
-              </div>
-            </div>
-          </div>
-
-          <div class="tree-stem">
-            <span class="st-arr">▲</span>
-            <span class="st-lbl">Hành chính chuyển QL Hiện trường · QL QS · Quản trị</span>
-            <span class="st-ln"></span>
-          </div>
-
-          <!-- TẦNG 3: THÂN CÂY · B2 HÀNH CHÍNH -->
-          ${renderNodeCard(b2, false)}
-
-          <div class="tree-stem">
-            <span class="st-arr">▲</span>
-            <span class="st-lbl">1. Nhà thầu nộp Hồ sơ (hoặc nộp lại khi bổ sung)</span>
-            <span class="st-ln"></span>
-          </div>
-
-          <!-- TẦNG ĐÁY (GỐC CÂY): B1 NHÀ THẦU -->
-          ${renderNodeCard(b1, false)}
+        <div class="qt-par">
+          ${qtStage(2, 'Hiện trường', slaOf(b3) + slaOf(b4), 'st2', `
+            ${qtNode(b4)}
+            ${qtLink('Giao kiểm tra', true, 'Trình duyệt')}
+            ${qtNode(b3)}`)}
+          <div class="qt-bridge" title="Quản lý Hiện trường có thể chuyển Hồ sơ sang Quản lý QS"><span>Chuyển sang QS</span><i></i></div>
+          ${qtStage(3, 'Bộ phận QS', slaOf(b5) + slaOf(b6), 'st3', `
+            ${qtNode(b6)}
+            ${qtLink('Giao kiểm tra', true, 'Trình duyệt')}
+            ${qtNode(b5)}`)}
         </div>
+
+        ${qtFork('split', 'Chuyển kiểm tra / thẳng Quản trị')}
+
+        ${qtStage(1, 'Nhà thầu nộp · Hành chính tiếp nhận', slaOf(b2), 'st1', `
+          ${qtNode(b2)}
+          ${qtLink('Nộp Hồ sơ / nộp bổ sung')}
+          ${qtNode(b1)}`)}
       </div>`;
+
+    // Máy tính: kéo giãn sơ đồ vừa đủ 1 màn hình (giãn các mũi tên nối giữa giai đoạn)
+    const fitQt = () => {
+      const f = $('.qt-flow', v);
+      if (!f || !f.isConnected) return;
+      if (isPhoneLayout()) { f.style.minHeight = ''; return; }
+      const top = f.getBoundingClientRect().top + window.scrollY;
+      f.style.minHeight = '';
+      const base = f.offsetHeight;
+      let h = Math.floor(window.innerHeight - top - 12);
+      f.style.minHeight = Math.max(base, h) + 'px';
+      // Trừ phần lề dưới của trang để không phát sinh thanh cuộn
+      const over = document.documentElement.scrollHeight - window.innerHeight;
+      if (over > 0 && h > base) f.style.minHeight = Math.max(base, h - over) + 'px';
+    };
+    window.__qtFit = fitQt;
+    if (!window.__qtFitBound) {
+      window.__qtFitBound = true;
+      window.addEventListener('resize', () => { if (S.route === '#/structure' && window.__qtFit) window.__qtFit(); });
+    }
+    fitQt();
+    requestAnimationFrame(fitQt);
 
     $$('[data-jump-post]', v).forEach(b => b.onclick = () => jumpToTab('post', b.dataset.jumpPost));
     $$('[data-jump-tab]', v).forEach(b => b.onclick = (e) => { e.stopPropagation(); jumpToTab(b.dataset.jumpTab); });
@@ -7697,115 +8158,180 @@ button.p-step.pick:active { transform: scale(.97); }
     const applyOrPropose = (applyFn, msg) => {
       if (canEditSt) {
         applyFn();
-        addAudit('Cấu trúc', 'Cập nhật', msg);
+        addAudit('Quy trình', 'Cập nhật', msg);
         saveDB();
         renderStructureView(v);
-        toast('Đã cập nhật cấu trúc: ' + msg);
+        toast('Đã cập nhật quy trình: ' + msg);
       } else {
-        toast('Chỉ Admin chính và Bộ phận Hành chính mới có quyền sửa trực tiếp sơ đồ cấu trúc', 1);
+        toast('Chỉ Admin chính và Bộ phận Hành chính mới có quyền sửa quy trình', 1);
       }
     };
 
-    if ($('#btnAddCtrNode', v)) {
-      $('#btnAddCtrNode', v).onclick = () => {
-        if (!canEditSt) return toast('Bạn không có quyền thêm Nhà thầu', 1);
-        UI.openConfirm({
-          title: 'Thêm Nhà thầu vào B1',
-          message: 'Nhập tên đơn vị Nhà thầu mới (không gợi ý tự động):',
-          okText: 'Thêm Nhà thầu',
-          okClass: 'teal',
-          withInput: true,
-          required: true,
-          inputLabel: 'Tên đơn vị Nhà thầu',
-          onConfirm: (val) => {
-            const b1Node = nodes.find(n => n.id === 'B1');
-            if (!b1Node) return;
-            if (b1Node.members.some(x => norm(x) === norm(val))) return toast('Nhà thầu này đã có trong danh sách', 1);
-            b1Node.members.push(val);
-            addAudit('Cấu trúc', 'Thêm Nhà thầu', val);
-            saveDB();
-            renderStructureView(v);
-            toast(`Đã thêm Nhà thầu: ${val}`);
-          }
-        });
+    // Danh sách Nhà thầu (B1) trong cửa sổ riêng
+    const openCtrModal = () => {
+      const b1Node = nodes.find(n => n.id === 'B1');
+      if (!b1Node) return;
+      UI.openModal(`Nhà thầu (${b1Node.members.length})`, `
+        <div class="qt-ctr-list">
+          ${b1Node.members.length ? b1Node.members.map(m => `<div class="tn-ctr-row">
+            <span>${esc(m)}</span>
+            ${canEditSt ? `<button type="button" class="btn xs danger" data-rm-ctr="${esc(m)}" title="Gỡ khỏi danh sách">×</button>` : ''}
+          </div>`).join('') : '<div class="small muted" style="padding:6px">Chưa có Nhà thầu nào</div>'}
+        </div>
+        ${canEditSt ? `<form class="qt-ctr-add" id="ctrAddF">
+          <input name="n" required placeholder="Tên đơn vị Nhà thầu mới" autocomplete="off">
+          <button type="submit" class="btn teal">+ Thêm</button>
+        </form>` : ''}`);
+      $$('[data-rm-ctr]').forEach(b => b.onclick = () => {
+        const mName = b.dataset.rmCtr;
+        applyOrPropose(() => { b1Node.members = b1Node.members.filter(x => x !== mName); }, `Gỡ Nhà thầu ${mName}`);
+        openCtrModal();
+      });
+      if ($('#ctrAddF')) $('#ctrAddF').onsubmit = (e) => {
+        e.preventDefault();
+        const val = String(new FormData(e.target).get('n') || '').trim();
+        if (!val) return;
+        if (b1Node.members.some(x => norm(x) === norm(val))) return toast('Nhà thầu này đã có trong danh sách', 1);
+        applyOrPropose(() => { b1Node.members.push(val); }, `Thêm Nhà thầu ${val}`);
+        openCtrModal();
       };
-    }
+    };
+    $$('[data-ctr-list]', v).forEach(b => b.onclick = (e) => { e.stopPropagation(); openCtrModal(); });
 
     if (canEditSt) {
       $('#stAddNode', v).onclick = () => openNodeModal(null);
-      $$('[data-sla-nd]', v).forEach(inp => {
-        inp.onchange = () => {
-          const nd = nodes.find(x => x.id === inp.dataset.slaNd);
-          if (!nd) return;
-          const nextSla = Math.max(0, Math.min(60, Number(inp.value) || 0));
-          applyOrPropose(() => { nd.sla = nextSla; }, `SLA ${nd.id} (${nd.name}) → ${nextSla} ngày`);
-        };
-      });
-      $$('[data-app-nd]', v).forEach(sel => {
-        sel.onchange = () => {
-          const nd = nodes.find(x => x.id === sel.dataset.appNd);
-          if (!nd) return;
-          const nextApp = sel.value;
-          applyOrPropose(() => {
-            nd.approver = nextApp;
-            if (nextApp && !nd.members.includes(nextApp)) nd.members.unshift(nextApp);
-          }, `Người duyệt ${nd.id} (${nd.name}) → ${nextApp || 'Chưa gán'}`);
-        };
-      });
-      $$('[data-ed-nd]', v).forEach(b => b.onclick = () => openNodeModal(nodes.find(x => x.id === b.dataset.edNd)));
-      $$('[data-del-nd]', v).forEach(b => b.onclick = () => {
-        const nd = nodes.find(x => x.id === b.dataset.delNd);
-        if (!nd) return;
-        UI.openConfirm({
-          title: `Xóa bộ phận ${nd.id} – ${nd.name}`,
-          message: `Bạn có chắc chắn muốn xóa bộ phận <b>${esc(nd.name)}</b> khỏi sơ đồ?`,
-          okText: 'Xóa',
-          okClass: 'danger-solid',
-          onConfirm: () => applyOrPropose(() => { board.structure = board.structure.filter(x => x.id !== nd.id); }, `Xóa ${nd.id} (${nd.name})`)
-        });
-      });
-      $$('[data-rm-mem]', v).forEach(b => b.onclick = () => {
-        const nd = nodes.find(x => x.id === b.dataset.rmMem);
-        if (!nd) return;
-        const mName = b.dataset.mem;
-        applyOrPropose(() => { nd.members = nd.members.filter(x => x !== mName); }, `Gỡ ${mName} khỏi ${nd.id}`);
+      $$('[data-ed-nd]', v).forEach(b => {
+        b.onclick = (e) => { if (e.target.closest('button')) return; openNodeModal(nodes.find(x => x.id === b.dataset.edNd)); };
+        b.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); openNodeModal(nodes.find(x => x.id === b.dataset.edNd)); } };
       });
     }
 
     function openNodeModal(ex) {
+      const isB1 = !!ex && ex.id === 'B1';
+      const appOpts = Array.from(new Set([...(ex ? [ex.approver, ...(ex.members || [])] : []), ...boardStaffNames].filter(Boolean)));
+      const memSel = new Set(ex ? nodePeople(ex) : []);
       UI.openModal(ex ? `Sửa bộ phận ${ex.id}` : 'Thêm bộ phận mới', `
         <form class="form" id="nodeF">
           <label class="fld"><span>Mã bước <span class="req">*</span></span><input name="id" ${ex ? 'readonly' : 'required'} value="${esc(ex ? ex.id : 'B' + (nodes.length + 1))}"></label>
-          <label class="fld"><span>Số ngày SLA</span><input name="sla" type="number" min="0" value="${Number(ex ? ex.sla : 1)}"></label>
+          <label class="fld"><span>Số ngày SLA</span><input name="sla" type="number" min="0" max="60" value="${Number(ex ? ex.sla : 1)}" ${isB1 ? 'disabled' : ''}></label>
           <label class="fld full"><span>Tên bộ phận <span class="req">*</span></span><input name="name" required value="${esc(ex ? ex.name : '')}"></label>
-          <label class="fld"><span>Người duyệt chính</span><input name="approver" value="${esc(ex ? (ex.approver || '') : '')}"></label>
-          <label class="fld"><span>Màu nhấn</span><input name="color" type="color" value="${esc(ex ? (ex.color || '#1b64be') : '#1b64be')}" style="height:36px;padding:3px"></label>
+          ${isB1 ? '' : `<div class="fld full"><span>Người phụ trách hiển thị trên sơ đồ</span>
+            <button type="button" class="ms-field" id="ndMsBtn" aria-haspopup="dialog"><span class="ms-val" id="ndMsVal"></span><span class="ms-caret">▾</span></button>
+            <div id="ndMsHidden" hidden></div>
+          </div>`}
           <label class="fld full"><span>Mô tả nhiệm vụ</span><input name="note" value="${esc(ex ? (ex.note || '') : '')}"></label>
           <div class="form-acts">
+            ${ex && !isB1 ? '<button type="button" class="btn danger" id="nfDel" style="margin-right:auto">Xóa bộ phận</button>' : ''}
             <button type="button" class="btn" id="nfCan">Hủy</button>
             <button type="submit" class="btn primary">Lưu bộ phận</button>
           </div>
         </form>`);
       $('#nfCan').onclick = () => UI.closeModal();
+      // ---- Bảng chọn nhiều người (mở riêng khi bấm) ----
+      let selPeople = Array.from(memSel);
+      const allPeople = appOpts.slice();
+      const renderMsField = () => {
+        const val = $('#ndMsVal'); if (!val) return;
+        val.innerHTML = selPeople.length
+          ? selPeople.slice(0, 4).map(n => `<span class="ms-chip">${esc(n)}</span>`).join('') + (selPeople.length > 4 ? `<span class="ms-chip more">+${selPeople.length - 4}</span>` : '')
+          : '<span class="ms-ph">— Bấm để chọn người —</span>';
+        $('#ndMsHidden').innerHTML = selPeople.map(n => `<input type="hidden" name="mem" value="${esc(n)}">`).join('');
+      };
+      const closeMs = () => {
+        ['msPop', 'msBack'].forEach(id => { const el = document.getElementById(id); if (el && el.parentNode) el.parentNode.removeChild(el); });
+        document.removeEventListener('keydown', msKey, true);
+        if ($('#ndMsBtn')) $('#ndMsBtn').classList.remove('open');
+      };
+      const msKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMs(); } };
+      const openMs = () => {
+        closeMs();
+        const btn = $('#ndMsBtn');
+        btn.classList.add('open');
+        const back = document.createElement('div'); back.id = 'msBack'; back.className = 'ms-back';
+        back.onpointerdown = (e) => { e.preventDefault(); closeMs(); };
+        const pop = document.createElement('div'); pop.id = 'msPop'; pop.className = 'ms-pop'; pop.setAttribute('role', 'dialog');
+        pop.innerHTML = `
+          <div class="ms-head"><b>Chọn người phụ trách</b><button type="button" class="ms-x" data-ms-close aria-label="Đóng">×</button></div>
+          <input type="search" class="ms-q" placeholder="Tìm theo tên…" autocomplete="off">
+          <div class="ms-list"></div>
+          <form class="ms-add"><input placeholder="Thêm người khác…" autocomplete="off"><button type="submit" class="btn sm">+ Thêm</button></form>
+          <div class="ms-foot"><span class="pk-cnt"></span><button type="button" class="btn sm" data-ms-clear>Bỏ chọn hết</button><button type="button" class="btn sm primary" data-ms-close>Xong</button></div>`;
+        document.body.appendChild(back); document.body.appendChild(pop);
+        const list = pop.querySelector('.ms-list'), q = pop.querySelector('.ms-q');
+        const draw = () => {
+          const k = norm(q.value || '');
+          const items = allPeople.filter(n => !k || norm(n).includes(k));
+          list.innerHTML = items.length ? items.map(n => `<label class="ms-it ${selPeople.includes(n) ? 'on' : ''}"><input type="checkbox" value="${esc(n)}" ${selPeople.includes(n) ? 'checked' : ''}><span>${esc(n)}</span></label>`).join('') : '<div class="ms-empty">Không tìm thấy</div>';
+          pop.querySelector('.pk-cnt').textContent = `Đã chọn ${selPeople.length}`;
+          list.querySelectorAll('input').forEach(cb => cb.onchange = () => {
+            if (cb.checked) { if (!selPeople.includes(cb.value)) selPeople.push(cb.value); }
+            else selPeople = selPeople.filter(x => x !== cb.value);
+            renderMsField(); draw();
+          });
+        };
+        q.oninput = draw;
+        pop.querySelector('.ms-add').onsubmit = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const inp = e.target.querySelector('input');
+          String(inp.value || '').split(',').map(x => x.trim()).filter(Boolean).forEach(n => {
+            if (!allPeople.includes(n)) allPeople.push(n);
+            if (!selPeople.includes(n)) selPeople.push(n);
+          });
+          inp.value = ''; q.value = ''; renderMsField(); draw();
+        };
+        pop.querySelectorAll('[data-ms-close]').forEach(b => b.onclick = closeMs);
+        pop.querySelector('[data-ms-clear]').onclick = () => { selPeople = []; renderMsField(); draw(); };
+        draw();
+        // Vị trí: máy tính nổi ngay dưới ô chọn; điện thoại là bảng trượt từ dưới lên
+        if (window.innerWidth > 760) {
+          const r = btn.getBoundingClientRect();
+          const w = Math.min(Math.max(r.width, 320), 420);
+          pop.style.width = w + 'px';
+          pop.style.left = Math.min(r.left, window.innerWidth - w - 8) + 'px';
+          const h = pop.offsetHeight;
+          pop.style.top = (r.bottom + 6 + h > window.innerHeight - 8 ? Math.max(8, r.top - 6 - h) : r.bottom + 6) + 'px';
+        } else {
+          pop.classList.add('sheet');
+        }
+        document.addEventListener('keydown', msKey, true);
+        if (window.innerWidth > 760) q.focus();
+      };
+      if ($('#ndMsBtn')) { $('#ndMsBtn').onclick = openMs; renderMsField(); }
+      if ($('#nfDel')) $('#nfDel').onclick = () => {
+        UI.closeModal();
+        UI.openConfirm({
+          title: `Xóa bộ phận ${ex.id} – ${ex.name}`,
+          message: `Bạn có chắc chắn muốn xóa bộ phận <b>${esc(ex.name)}</b> khỏi quy trình?`,
+          okText: 'Xóa',
+          okClass: 'danger-solid',
+          onConfirm: () => applyOrPropose(() => { board.structure = board.structure.filter(x => x.id !== ex.id); }, `Xóa ${ex.id} (${ex.name})`)
+        });
+      };
       $('#nodeF').onsubmit = (e) => {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(e.target));
+        const picked = new FormData(e.target).getAll('mem').map(x => String(x).trim());
+        const extra = String(fd.memExtra || '').split(',').map(x => x.trim()).filter(Boolean);
+        let mems = Array.from(new Set([...picked, ...extra].filter(Boolean)));
+        const approver = mems[0] || '';
         applyOrPropose(() => {
           if (ex) {
             ex.name = String(fd.name || '').trim();
-            ex.sla = Math.max(0, Number(fd.sla) || 0);
-            ex.approver = String(fd.approver || '').trim();
-            ex.color = fd.color || '#1b64be';
             ex.note = String(fd.note || '').trim();
+            if (!isB1) {
+              ex.sla = Math.max(0, Math.min(60, Number(fd.sla) || 0));
+              ex.approver = approver;
+              ex.members = mems;
+            }
           } else {
             board.structure.push({
               id: String(fd.id || '').trim().toUpperCase(),
               name: String(fd.name || '').trim(),
               role: '',
-              sla: Math.max(0, Number(fd.sla) || 0),
-              color: fd.color || '#1b64be',
-              approver: String(fd.approver || '').trim(),
-              members: fd.approver ? [String(fd.approver).trim()] : [],
+              sla: Math.max(0, Math.min(60, Number(fd.sla) || 0)),
+              color: '#1b64be',
+              approver,
+              members: mems,
               note: String(fd.note || '').trim()
             });
           }
@@ -9479,7 +10005,7 @@ button.p-step.pick:active { transform: scale(.97); }
         </div>
       </div>
 
-      <div class="ho-stats">
+      <div class="ho-stats arc-stats">
         ${stats.map(st => `
           <div class="ho-stat ${st.urgent ? 'urgent' : ''} ${st.pend ? 'arc-pend-stat' : ''} ${st.pend && pendOnly ? 'active' : ''}" style="--st-c:${st.color};${st.pend ? '' : 'cursor:default'}" ${st.pend ? `id="arcPendStat" role="button" tabindex="0" title="${pendOnly ? 'Bấm để hiện lại tất cả Nhà thầu' : 'Bấm để chỉ hiện Nhà thầu có Hồ sơ chờ lưu kho'}"` : ''}>
             <div class="hs-top"><span class="hs-l">${esc(st.lbl)}</span>${st.pend ? `<span class="hs-p">${pendOnly ? '✕ Bỏ lọc' : 'Lọc ›'}</span>` : ''}</div>
@@ -9835,14 +10361,38 @@ button.p-step.pick:active { transform: scale(.97); }
     document.documentElement.classList.toggle('phone-view', forcePhone);
     // Điện thoại → giao diện máy tính: mở rộng khung nhìn
     const vp = document.querySelector('meta[name=viewport]');
-    if (vp) vp.setAttribute('content', m === 'desktop' && narrow ? 'width=1280' : 'width=device-width, initial-scale=1, viewport-fit=cover');
+    if (vp) vp.setAttribute('content', m === 'desktop' && narrow ? 'width=1280' : phoneViewport());
     if (!forcePhone) document.body.classList.remove('nav-open');
   }
+
+  // Điện thoại: lướt xuống thì ẩn thanh menu dưới, lướt lên thì hiện lại
+  (() => {
+    let lastY = window.scrollY, ticking = false;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      const dy = y - lastY;
+      if (y < 40) document.body.classList.remove('bn-hide');
+      else if (dy > 6) document.body.classList.add('bn-hide');
+      else if (dy < -6) document.body.classList.remove('bn-hide');
+      if (Math.abs(dy) > 6 || y < 40) lastY = y;
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    window.addEventListener('hashchange', () => { document.body.classList.remove('bn-hide'); lastY = window.scrollY; });
+  })();
+
+  // Điện thoại: vẫn cho phóng to/thu nhỏ bằng 2 ngón.
+  // iPhone: thêm maximum-scale=1 chỉ để Safari không tự phóng to khi chạm vào ô nhập (Safari vẫn cho phóng bằng 2 ngón).
+  function phoneViewport() {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return 'width=device-width, initial-scale=1' + (ios ? ', maximum-scale=1' : '') + ', viewport-fit=cover';
+  }
+  (() => { const vp = document.querySelector('meta[name=viewport]'); if (vp && vp.content.startsWith('width=device-width')) vp.setAttribute('content', phoneViewport()); })();
 
   let lastPhoneLayout = null;
   window.addEventListener('resize', () => {
     const now = isPhoneLayout();
-    if (lastPhoneLayout !== null && now !== lastPhoneLayout && currentUser() && !$('#appShell').classList.contains('hidden')) renderTopBar();
+    if (lastPhoneLayout !== null && now !== lastPhoneLayout && currentUser() && !$('#appShell').classList.contains('hidden')) { renderTopBar(); renderChatMini(); }
     lastPhoneLayout = now;
   });
 
