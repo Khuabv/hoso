@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b64be">
-<title>Giao nhận hồ sơ – Hành chính (0.5.1 Beta By Khoabv)</title>
+<title>Giao nhận hồ sơ – Hành chính (0.5.2 Beta By Khoabv)</title>
 <style>
 /* ==================== 1. BIẾN GIAO DIỆN & NỀN TỔNG THỂ ==================== */
 :root {
@@ -2630,7 +2630,7 @@ button.p-step.pick:active { transform: scale(.97); }
 <!-- ==================== MÀN HÌNH ĐĂNG NHẬP ==================== -->
 <div id="loginScreen" class="login">
   <div class="login-top-right">
-    <span class="ver-pill-login" id="loginVerBadge">0.5.1 Beta By Khoabv</span>
+    <span class="ver-pill-login" id="loginVerBadge">0.5.2 Beta By Khoabv</span>
     <select id="loginLangSel" class="top-ctrl" aria-label="Ngôn ngữ">
       <option value="vi">VI – Tiếng Việt</option>
       <option value="en">EN – English</option>
@@ -2697,7 +2697,7 @@ button.p-step.pick:active { transform: scale(.97); }
     <nav id="nav"></nav>
     <div class="side-acct" id="sideAcct"></div>
     <div class="side-foot">
-      <span class="small muted" id="sideVerLbl" style="font-weight:700">0.5.1 Beta By Khoabv</span>
+      <span class="small muted" id="sideVerLbl" style="font-weight:700">0.5.2 Beta By Khoabv</span>
       <button type="button" class="theme-tgl" id="themeTglBtn">Tối</button>
     </div>
   </aside>
@@ -2815,7 +2815,7 @@ button.p-step.pick:active { transform: scale(.97); }
   'use strict';
 
   // ==================== 1. HẰNG SỐ & TIỆN ÍCH ====================
-  const APP_VERSION = '0.5.1 Beta By Khoabv';
+  const APP_VERSION = '0.5.2 Beta By Khoabv';
   const DB_KEY = 'QLCP_HANDOVER_BETA_03_DB';
   const CFG_KEY = 'QLCP_HANDOVER_BETA_03_CFG';
   const ALL_BOARDS_ID = 0;
@@ -4265,6 +4265,126 @@ button.p-step.pick:active { transform: scale(.97); }
     DB.chats.msgs = DB.chats.msgs.filter(m => m && m.tid && m.from);
   }
 
+  const USE_SERVER = location.protocol === 'http:' || location.protocol === 'https:';
+  let serverReady = !USE_SERVER;
+  let lastServerUpdatedAt = '';
+  let saveTimer = null;
+  let isSavingServer = false;
+  let pendingServerSave = false;
+  let syncInFlight = false;
+
+  async function fetchWithTimeout(url, opts, ms = 15000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { ...(opts || {}), signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function pushDBToServer() {
+    if (!USE_SERVER) return;
+    if (isSavingServer) {
+      pendingServerSave = true;
+      return;
+    }
+    isSavingServer = true;
+    try {
+      do {
+        pendingServerSave = false;
+        const res = await fetchWithTimeout('/api/data/' + encodeURIComponent(DB_KEY), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value: JSON.stringify(DB) })
+        }, 25000);
+        if (!res.ok) {
+          let msg = 'HTTP ' + res.status;
+          try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
+          throw new Error(msg);
+        }
+        const json = await res.json();
+        if (json && json.updated_at) lastServerUpdatedAt = json.updated_at;
+      } while (pendingServerSave);
+    } catch (err) {
+      console.error('Không lưu được lên kho chung Railway:', err);
+      toast('Không đồng bộ được dữ liệu lên kho chung Railway: ' + (err && err.message ? err.message : 'lỗi kết nối'), 1);
+    } finally {
+      isSavingServer = false;
+    }
+  }
+
+  function isUserEditingUI() {
+    const modalOpen = ($('#modal') && !$('#modal').classList.contains('hidden'))
+      || ($('#confirmModal') && !$('#confirmModal').classList.contains('hidden'))
+      || ($('#contractorWhoOverlay') && !$('#contractorWhoOverlay').classList.contains('hidden'));
+    if (modalOpen) return true;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+    return false;
+  }
+
+  async function syncFromServer(isInitial) {
+    if (!USE_SERVER || syncInFlight) return;
+    if (!isInitial && (isSavingServer || saveTimer)) return;
+    syncInFlight = true;
+    try {
+      if (!isInitial && lastServerUpdatedAt) {
+        const metaRes = await fetchWithTimeout('/api/data/' + encodeURIComponent(DB_KEY) + '/meta', { cache: 'no-store' }, 8000);
+        if (metaRes.ok) {
+          const meta = await metaRes.json();
+          if (meta && meta.updated_at && meta.updated_at === lastServerUpdatedAt) {
+            return;
+          }
+        }
+      }
+
+      const res = await fetchWithTimeout('/api/data/' + encodeURIComponent(DB_KEY), { cache: 'no-store' }, 15000);
+      if (!res.ok) {
+        let msg = 'HTTP ' + res.status;
+        try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
+        throw new Error(msg);
+      }
+      const json = await res.json();
+      let changed = false;
+
+      if (json && json.value) {
+        const parsed = typeof json.value === 'string' ? JSON.parse(json.value) : json.value;
+        if (parsed && typeof parsed === 'object') {
+          DB = parsed;
+          ensureIntegrity();
+          try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (_) {}
+          changed = true;
+        }
+        if (json.updated_at) lastServerUpdatedAt = json.updated_at;
+      } else if (isInitial) {
+        // Lần đầu tiên chạy trên Railway (kho trống): tự đẩy dữ liệu ban đầu lên kho chung
+        await pushDBToServer();
+      }
+
+      serverReady = true;
+
+      if (!isInitial && changed && !isUserEditingUI()) {
+        if (currentUser()) {
+          renderBrand();
+          renderTopBar();
+          renderNav();
+          route();
+        } else {
+          renderLoginBoards();
+        }
+      }
+    } catch (err) {
+      serverReady = true;
+      console.error('Không tải được dữ liệu từ kho chung Railway:', err);
+      if (isInitial) {
+        toast('Chưa kết nối được kho chung Railway (' + (err && err.message ? err.message : 'mạng lỗi') + '). Tạm dùng bộ nhớ cục bộ.', 1);
+      }
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
   function loadDB() {
     try {
       const raw = localStorage.getItem(DB_KEY);
@@ -4272,14 +4392,34 @@ button.p-step.pick:active { transform: scale(.97); }
     } catch (_) { DB = defaultDB(); }
     ensureIntegrity();
   }
+
   function saveDB() {
     try {
       localStorage.setItem(DB_KEY, JSON.stringify(DB));
     } catch (err) {
-      // Trước đây lỗi bị nuốt im lặng -> người dùng tưởng đã lưu nhưng tải lại trang là mất
       console.error('Không lưu được dữ liệu:', err);
-      toast('Không lưu được dữ liệu vào trình duyệt (bộ nhớ đầy hoặc bị chặn). Thay đổi sẽ mất khi tải lại trang.', 1);
+      if (!USE_SERVER) {
+        toast('Không lưu được dữ liệu vào trình duyệt (bộ nhớ đầy hoặc bị chặn). Thay đổi sẽ mất khi tải lại trang.', 1);
+      }
     }
+    if (USE_SERVER && serverReady) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveTimer = null;
+        pushDBToServer();
+      }, 200);
+    }
+  }
+
+  if (USE_SERVER) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && serverReady) syncFromServer(false);
+    });
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && serverReady && !isUserEditingUI()) {
+        syncFromServer(false);
+      }
+    }, 15000);
   }
 
   function loadCfg() {
@@ -4530,10 +4670,61 @@ button.p-step.pick:active { transform: scale(.97); }
       t.onerror = () => rej(t.error);
       t.onabort = () => rej(t.error || new Error('Giao dịch bị hủy'));
     }));
+    const localPut = (key, val) => run('readwrite', st => st.put(val, key));
+    const localGet = (key) => run('readonly', st => st.get(key));
+    const localDel = (key) => run('readwrite', st => st.delete(key));
+
     return {
-      put: (key, val) => run('readwrite', st => st.put(val, key)),
-      get: (key) => run('readonly', st => st.get(key)),
-      del: (key) => run('readwrite', st => st.delete(key))
+      async put(key, val) {
+        if (USE_SERVER) {
+          const blob = val && val.blob ? val.blob : val;
+          const fileName = (val && val.name) || key;
+          const mimeType = (val && val.type) || (blob && blob.type) || 'application/octet-stream';
+          const res = await fetch('/api/files/' + encodeURIComponent(key), {
+            method: 'PUT',
+            headers: {
+              'Content-Type': mimeType,
+              'X-File-Name': encodeURIComponent(fileName)
+            },
+            body: blob
+          });
+          if (!res.ok) {
+            let msg = 'HTTP ' + res.status;
+            try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
+            throw new Error(msg);
+          }
+          localPut(key, val).catch(() => {});
+          return;
+        }
+        return localPut(key, val);
+      },
+      async get(key) {
+        try {
+          const cached = await localGet(key);
+          if (cached && cached.blob) return cached;
+        } catch (_) {}
+        if (USE_SERVER) {
+          const res = await fetch('/api/files/' + encodeURIComponent(key));
+          if (res.status === 404) return null;
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const blob = await res.blob();
+          let fileName = key;
+          const hName = res.headers.get('X-File-Name');
+          if (hName) {
+            try { fileName = decodeURIComponent(hName); } catch (_) { fileName = hName; }
+          }
+          const rec = { name: fileName, type: blob.type, size: blob.size, blob };
+          localPut(key, rec).catch(() => {});
+          return rec;
+        }
+        return null;
+      },
+      async del(key) {
+        localDel(key).catch(() => {});
+        if (USE_SERVER) {
+          await fetch('/api/files/' + encodeURIComponent(key), { method: 'DELETE' }).catch(() => {});
+        }
+      }
     };
   })();
   const fmtSize = (n) => {
@@ -4549,7 +4740,7 @@ button.p-step.pick:active { transform: scale(.97); }
     FileStore.get(p.key).then(rec => {
       if (!rec || !rec.blob) {
         if (w) w.close();
-        toast('Không tìm thấy file PDF trên trình duyệt này (file chỉ có trên máy đã tải lên)', 1);
+        toast(USE_SERVER ? 'Không tìm thấy file PDF trên kho chung Railway (có thể file đã bị xóa hoặc tải lên trước khi nối kho chung)' : 'Không tìm thấy file PDF trên trình duyệt này (file chỉ có trên máy đã tải lên)', 1);
         return;
       }
       const blob = rec.blob.type === 'application/pdf' ? rec.blob : new Blob([rec.blob], { type: 'application/pdf' });
@@ -4650,7 +4841,7 @@ button.p-step.pick:active { transform: scale(.97); }
         if (it.file) return URL.createObjectURL(it.file);
         try { const r = await FileStore.get(it.key); return r && r.blob ? URL.createObjectURL(r.blob) : ''; } catch (_) { return ''; }
       }));
-      if (!urls.some(Boolean)) { toast('Không tìm thấy ảnh trên trình duyệt này (ảnh chỉ có trên máy đã tải lên)', 1); return; }
+      if (!urls.some(Boolean)) { toast(USE_SERVER ? 'Không tìm thấy ảnh trên kho chung Railway (có thể ảnh đã bị xóa hoặc tải lên trước khi nối kho chung)' : 'Không tìm thấy ảnh trên trình duyệt này (ảnh chỉ có trên máy đã tải lên)', 1); return; }
       el.querySelector('.iv-strip').innerHTML = list.length > 1 ? list.map((it, i) => `<button type="button" data-iv="${i}" title="${esc(it.name || '')}">${urls[i] ? `<img src="${urls[i]}" alt="">` : '?'}</button>`).join('') : '';
       el.classList.remove('hidden');
       show(start || 0, 0);
@@ -5800,7 +5991,7 @@ button.p-step.pick:active { transform: scale(.97); }
           </div>
           <input type="search" id="chatQ" class="chat-q" placeholder="Tìm cuộc trò chuyện…" value="${esc(S.chatQ || '')}">
           <div class="chat-threads">${listHtml}</div>
-          <div class="chat-note">Tin nhắn lưu trên trình duyệt này.</div>
+          <div class="chat-note">${USE_SERVER ? 'Tin nhắn đồng bộ qua kho chung Railway.' : 'Tin nhắn lưu trên trình duyệt này.'}</div>
         </aside>
         <section class="chat-main">${mainHtml}</section>
       </div>`;
@@ -8823,7 +9014,7 @@ button.p-step.pick:active { transform: scale(.97); }
         } catch (err) {
           subBtn.disabled = false;
           subBtn.textContent = doc ? 'Lưu thay đổi' : '+ Đưa vào kho';
-          return toast('Không lưu được file PDF trên trình duyệt này' + (err && err.message ? ': ' + err.message : ''), 1);
+          return toast((USE_SERVER ? 'Không tải được file PDF lên kho chung Railway' : 'Không lưu được file PDF trên trình duyệt này') + (err && err.message ? ': ' + err.message : ''), 1);
         }
         data.pdf = { key, name: pdfNew.name, size: pdfNew.size };
       } else {
@@ -8841,7 +9032,7 @@ button.p-step.pick:active { transform: scale(.97); }
         } catch (err) {
           subBtn.disabled = false;
           subBtn.textContent = doc ? 'Lưu thay đổi' : '+ Đưa vào kho';
-          return toast('Không lưu được ảnh trên trình duyệt này' + (err && err.message ? ': ' + err.message : ''), 1);
+          return toast((USE_SERVER ? 'Không tải được ảnh lên kho chung Railway' : 'Không lưu được ảnh trên trình duyệt này') + (err && err.message ? ': ' + err.message : ''), 1);
         }
         imgOut.push({ key, name: it.name, size: it.size, type: it.type });
       }
@@ -9656,13 +9847,16 @@ button.p-step.pick:active { transform: scale(.97); }
   });
 
   // ==================== 12. KHỞI ĐỘNG AN TOÀN ====================
-  function safeBoot() {
+  async function safeBoot() {
     try {
       loadDB();
       loadCfg();
       applyViewMode();
       applyTheme();
       applyLang(S.lang);
+      if (USE_SERVER) {
+        await syncFromServer(true);
+      }
       let ruBoot = realUser();
       if (ruBoot && ruBoot.role === 'contractor' && ruBoot.status === 'locked') {
         resetSession();
