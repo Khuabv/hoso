@@ -4147,6 +4147,32 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
 
+  // ==================== CẦU NỐI MÁY CHỦ (Mức 2 – Cổng bảo vệ) ====================
+  const API = {
+    async call(path, opts) {
+      const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' }, opts || {}));
+      let j = null; try { j = await r.json(); } catch (_) {}
+      if (!r.ok) { const e = new Error((j && j.message) || (j && j.error) || ('HTTP ' + r.status)); e.code = j && j.error; e.status = r.status; throw e; }
+      return j;
+    },
+    get(p) { return this.call(p); },
+    post(p, body) { return this.call(p, { method: 'POST', body: JSON.stringify(body || {}) }); }
+  };
+  function normClientDB() {
+    if (!DB || typeof DB !== 'object') DB = {};
+    if (!DB.chats || typeof DB.chats !== 'object') DB.chats = { msgs: [], reads: {}, groups: [] };
+    if (!Array.isArray(DB.chats.msgs)) DB.chats.msgs = [];
+    if (!DB.chats.reads || typeof DB.chats.reads !== 'object') DB.chats.reads = {};
+    if (!Array.isArray(DB.chats.groups)) DB.chats.groups = [];
+    ['users', 'contractors', 'records', 'boards', 'archives', 'audit'].forEach((k) => { if (!Array.isArray(DB[k])) DB[k] = []; });
+  }
+  async function loadServerDB() {
+    const r = await API.get('/api/db');
+    if (r && r.db) { DB = r.db; normClientDB(); lastServerUpdatedAt = r.updated_at || ''; serverReady = true; return true; }
+    return false;
+  }
+  async function serverLogout() { try { await API.post('/api/logout', {}); } catch (_) {} }
+
   const parseNum = (v) => {
     if (typeof v === 'number') return isFinite(v) ? v : 0;
     const digits = String(v ?? '').replace(/[^\d-]/g, '');
@@ -5619,22 +5645,14 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     try {
       do {
         pendingServerSave = false;
-        const res = await fetchWithTimeout('/api/data/' + encodeURIComponent(DB_KEY), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ value: JSON.stringify(DB) })
-        }, 25000);
-        if (!res.ok) {
-          let msg = 'HTTP ' + res.status;
-          try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
-          throw new Error(msg);
-        }
-        const json = await res.json();
+        // Máy chủ tự kiểm quyền rồi trả về bản dữ liệu đã lọc theo người này
+        const json = await API.post('/api/save', { db: DB });
+        if (json && json.db && !isUserEditingUI()) { DB = json.db; normClientDB(); }
         if (json && json.updated_at) lastServerUpdatedAt = json.updated_at;
       } while (pendingServerSave);
     } catch (err) {
-      console.error('Không lưu được lên kho chung Railway:', err);
-      toast('Không đồng bộ được dữ liệu lên kho chung Railway: ' + (err && err.message ? err.message : 'lỗi kết nối'), 1);
+      if (err && err.status === 401) { resetSession(); showLogin(); }
+      else { console.error('Không lưu được lên máy chủ:', err); toast('Không lưu được lên máy chủ: ' + (err && err.message ? err.message : 'lỗi kết nối'), 1); }
     } finally {
       isSavingServer = false;
     }
@@ -5653,60 +5671,23 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   async function syncFromServer(isInitial) {
     if (!USE_SERVER || syncInFlight) return;
     if (!isInitial && (isSavingServer || saveTimer)) return;
+    if (!isInitial && !currentUser()) return; // chưa đăng nhập thì không đồng bộ
     syncInFlight = true;
     try {
-      if (!isInitial && lastServerUpdatedAt) {
-        const metaRes = await fetchWithTimeout('/api/data/' + encodeURIComponent(DB_KEY) + '/meta', { cache: 'no-store' }, 8000);
-        if (metaRes.ok) {
-          const meta = await metaRes.json();
-          if (meta && meta.updated_at && meta.updated_at === lastServerUpdatedAt) {
-            return;
-          }
-        }
-      }
-
-      const res = await fetchWithTimeout('/api/data/' + encodeURIComponent(DB_KEY), { cache: 'no-store' }, 15000);
-      if (!res.ok) {
-        let msg = 'HTTP ' + res.status;
-        try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
-        throw new Error(msg);
-      }
-      const json = await res.json();
-      let changed = false;
-
-      if (json && json.value) {
-        const parsed = typeof json.value === 'string' ? JSON.parse(json.value) : json.value;
-        if (parsed && typeof parsed === 'object') {
-          DB = parsed;
-          ensureIntegrity();
-          try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch (_) {}
-          changed = true;
-        }
-        if (json.updated_at) lastServerUpdatedAt = json.updated_at;
-      } else if (isInitial) {
-        // Lần đầu tiên chạy trên Railway (kho trống): tự đẩy dữ liệu ban đầu lên kho chung
-        await pushDBToServer();
-      }
-
+      const json = await API.get('/api/db');
       serverReady = true;
-
-      if (!isInitial && changed && currentUser()) checkIncoming(false);
-      if (!isInitial && changed && !isUserEditingUI()) {
-        if (currentUser()) {
-          renderBrand();
-          renderTopBar();
-          renderNav();
-          route();
-        } else {
-          renderLoginBoards();
+      if (json && json.db && !isUserEditingUI()) {
+        DB = json.db; normClientDB();
+        lastServerUpdatedAt = json.updated_at || '';
+        if (!isInitial && currentUser()) {
+          checkIncoming(false);
+          renderBrand(); renderTopBar(); renderNav(); route();
         }
       }
     } catch (err) {
       serverReady = true;
-      console.error('Không tải được dữ liệu từ kho chung Railway:', err);
-      if (isInitial) {
-        toast('Chưa kết nối được kho chung Railway (' + (err && err.message ? err.message : 'mạng lỗi') + '). Tạm dùng bộ nhớ cục bộ.', 1);
-      }
+      if (err && err.status === 401 && !isInitial) { resetSession(); showLogin(); return; }
+      console.error('Không tải được dữ liệu từ máy chủ:', err);
     } finally {
       syncInFlight = false;
     }
@@ -6464,26 +6445,9 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   $('#loginLangSel').onchange = (e) => applyLang(e.target.value);
 
   function renderDemoChips() {
-    const box = $('#demoChips');
-    const lbl = $('#demoChipsLbl');
-    if (!box) return;
-    const bid = Number(S.loginBoardId || (DB.boards[0] && DB.boards[0].id) || 1);
-    if (S.loginTab === 'contractor') {
-      lbl.textContent = 'Tài khoản tổng Nhà thầu mẫu (MK: 123456)';
-      const list = DB.contractors.filter(c => Number(c.board_id) === bid && c.status !== 'locked');
-      box.innerHTML = list.length
-        ? list.map(c => `<button type="button" class="demo-chip" data-du="${esc(c.username)}" data-dp="${esc(c.password)}">@${esc(c.username)} · ${esc(c.company || c.name)}</button>`).join('')
-        : '<span class="small" style="opacity:.78">Chưa có tài khoản Nhà thầu cho Ban này</span>';
-    } else {
-      lbl.textContent = 'Tài khoản nhân sự mẫu (MK: 123456 · Admin: 12345678)';
-      const list = DB.users.filter(u => !u.hidden && (u.role === 'admin' || Number(u.board_id) === bid));
-      box.innerHTML = list.map(u => `<button type="button" class="demo-chip" data-du="${esc(u.username)}" data-dp="${esc(u.password)}">@${esc(u.username)} · ${esc(roleLabel(u.role))}</button>`).join('');
-    }
-    $$('.demo-chip', box).forEach(ch => ch.onclick = () => {
-      $('#loginUsername').value = ch.dataset.du;
-      $('#loginPassword').value = ch.dataset.dp;
-      $('#loginErr').textContent = '';
-    });
+    // Bỏ nút "Điền nhanh tài khoản mẫu": không để lộ tên đăng nhập và mật khẩu ở màn đăng nhập
+    const box = $('#demoChipsBox');
+    if (box) box.style.display = 'none';
   }
 
   function renderLoginBoards() {
@@ -6533,76 +6497,57 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   $('#loginChangeBoard').onclick = closeLoginGlass;
   $('#loginGlassOverlay').onclick = (e) => { if (e.target === $('#loginGlassOverlay')) closeLoginGlass(); };
 
-  $('#loginForm').onsubmit = (e) => {
+  $('#loginForm').onsubmit = async (e) => {
     e.preventDefault();
     const selBoard = boardById(S.loginBoardId);
     if (!selBoard) { $('#loginErr').textContent = 'Vui lòng chọn Ban QLDA trước khi đăng nhập.'; return; }
     const uname = $('#loginUsername').value.trim();
     const pwd = $('#loginPassword').value;
+    const btn = $('#loginSubmitBtn'); if (btn) btn.disabled = true;
+    $('#loginErr').textContent = '';
 
-    if (S.loginTab === 'contractor') {
-      const ctr = DB.contractors.find(c => String(c.username || '').toLowerCase() === uname.toLowerCase() && c.password === pwd);
-      if (!ctr) {
-        if (DB.users.some(u => String(u.username || '').toLowerCase() === uname.toLowerCase())) {
-          $('#loginErr').textContent = 'Đây là tài khoản nội bộ Ban QLDA. Vui lòng chuyển sang tab "Nhân sự Ban".';
-        } else {
-          $('#loginErr').textContent = 'Tên đăng nhập hoặc mật khẩu Nhà thầu không đúng.';
-        }
+    try {
+      if (S.loginTab === 'contractor') {
+        const r = await API.post('/api/login', { boardId: selBoard.id, tab: 'contractor', username: uname, password: pwd });
+        const ctr = r.contractor;
+        S.realUserId = ctr.id;
+        S.realUserType = 'contractor';
+        S.trialUserId = null;
+        S.trialUserType = 'staff';
+        S.contractorActor = null;
+        S.boardId = Number(ctr.board_id);
+        S.tab = 'mine';
+        S.route = '#/handover';
+        saveCfg();
+        DB.contractors = [ctr]; // để hộp "ai đăng nhập" có danh sách người
+        serverReady = true; // cho phép lưu (vd: thêm người đăng ký) ngay cả trước khi chọn người
+        $('#loginGlassOverlay').classList.add('hidden');
+        openContractorWhoModal(ctr, {
+          isSwitch: false,
+          onCancel: () => { serverLogout(); resetSession(); showLogin(); }
+        });
         return;
       }
-      if (ctr.status === 'locked') {
-        $('#loginErr').textContent = 'Tài khoản tổng của Nhà thầu này đang bị tạm khóa.';
-        return;
-      }
-      if (Number(ctr.board_id) !== Number(selBoard.id)) {
-        $('#loginErr').textContent = `Tài khoản "@${ctr.username}" thuộc ${boardName(ctr.board_id)}. Vui lòng chọn đúng Ban QLDA.`;
-        return;
-      }
-      S.realUserId = ctr.id;
-      S.realUserType = 'contractor';
+
+      const r = await API.post('/api/login', { boardId: selBoard.id, tab: 'staff', username: uname, password: pwd });
+      const usr = r.user;
+      S.realUserId = usr.id;
+      S.realUserType = 'staff';
       S.trialUserId = null;
       S.trialUserType = 'staff';
       S.contractorActor = null;
-      S.boardId = Number(ctr.board_id);
+      S.boardId = usr.role === 'admin' ? Number(selBoard.id) : Number(usr.board_id);
       S.tab = 'mine';
       S.route = '#/handover';
       saveCfg();
+      await loadServerDB();
       $('#loginGlassOverlay').classList.add('hidden');
-      openContractorWhoModal(ctr, {
-        isSwitch: false,
-        onCancel: () => {
-          resetSession();
-          showLogin();
-        }
-      });
-      return;
+      showApp();
+    } catch (err) {
+      $('#loginErr').textContent = (err && err.message) ? err.message : 'Đăng nhập không thành công.';
+    } finally {
+      if (btn) btn.disabled = false;
     }
-
-    const usr = DB.users.find(u => String(u.username || '').toLowerCase() === uname.toLowerCase() && u.password === pwd);
-    if (!usr) {
-      if (DB.contractors.some(c => String(c.username || '').toLowerCase() === uname.toLowerCase())) {
-        $('#loginErr').textContent = 'Đây là tài khoản Nhà thầu độc lập. Vui lòng chuyển sang tab "Nhà thầu (Độc lập)".';
-      } else {
-        $('#loginErr').textContent = 'Tên đăng nhập hoặc mật khẩu không đúng.';
-      }
-      return;
-    }
-    if (usr.role !== 'admin' && Number(usr.board_id) !== Number(selBoard.id)) {
-      $('#loginErr').textContent = `Tài khoản "@${usr.username}" thuộc ${boardName(usr.board_id)}. Vui lòng chọn đúng Ban QLDA.`;
-      return;
-    }
-    S.realUserId = usr.id;
-    S.realUserType = 'staff';
-    S.trialUserId = null;
-    S.trialUserType = 'staff';
-    S.contractorActor = null;
-    S.boardId = usr.role === 'admin' ? Number(selBoard.id) : Number(usr.board_id);
-    S.tab = 'mine';
-    S.route = '#/handover';
-    saveCfg();
-    addAudit('Hệ thống', 'Đăng nhập', `@${usr.username} → ${boardName(S.boardId)}`, null, S.boardId, !!usr.hidden);
-    saveDB();
-    showApp();
   };
 
   // ==================== 5B. HỘP THOẠI HỎI "AI LÀ NGƯỜI ĐĂNG NHẬP?" (NHÀ THẦU) ====================
@@ -6627,12 +6572,13 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       else setTimeout(() => $('#whoRegUserIn').focus(), 30);
     };
 
-    const completeSelect = (actorObj, personRef) => {
+    const completeSelect = async (actorObj, personRef) => {
+      try { await API.post('/api/contractor-actor', { personId: actorObj.id }); }
+      catch (err) { $('#whoErr').textContent = (err && err.message) ? err.message : 'Không xác nhận được người đăng nhập.'; return; }
       if (personRef) personRef.last_at = nowStr();
       S.contractorActor = actorObj;
       saveCfg();
-      addAudit('Hệ thống', o.isSwitch ? 'Đổi người đăng nhập' : 'Đăng nhập Nhà thầu', `${ctr.company || ctr.name} – ${actorObj.name}${actorObj.username ? ' [@' + actorObj.username + ']' : ''}`, null, Number(ctr.board_id), false);
-      saveDB();
+      await loadServerDB();
       ov.classList.add('hidden');
       if (o.isSwitch) {
         renderTopBar();
@@ -7416,17 +7362,20 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
           </div>
         </form>`);
       $('#pwdCan').onclick = () => UI.closeModal();
-      $('#pwdForm').onsubmit = (ev) => {
+      $('#pwdForm').onsubmit = async (ev) => {
         ev.preventDefault();
         const fd = Object.fromEntries(new FormData(ev.target));
-        if (fd.oldp !== targetAcc.password) return toast('Mật khẩu hiện tại không đúng', 1);
-        targetAcc.password = fd.newp;
-        saveDB();
-        UI.closeModal();
-        toast('Đã đổi mật khẩu thành công');
+        try {
+          await API.post('/api/change-password', { oldp: fd.oldp, newp: fd.newp });
+          UI.closeModal();
+          toast('Đã đổi mật khẩu thành công');
+        } catch (err) {
+          toast((err && err.message) ? err.message : 'Không đổi được mật khẩu', 1);
+        }
       };
     };
     $('#btnLogout').onclick = () => {
+      serverLogout();
       resetSession();
       showLogin();
     };
@@ -12459,43 +12408,49 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   // ==================== 12. KHỞI ĐỘNG AN TOÀN ====================
   async function safeBoot() {
     try {
-      loadDB();
       loadCfg();
-      applyViewMode();
       applyTheme();
       applyLang(S.lang);
-      if (USE_SERVER) {
-        await syncFromServer(true);
+
+      if (!USE_SERVER) {
+        // Chế độ mở file trực tiếp (ngoại tuyến): giữ cách cũ, chỉ để xem thử
+        loadDB();
+        applyViewMode();
+        if (currentUser()) showApp(); else showLogin();
+        return;
       }
-      let ruBoot = realUser();
-      if (ruBoot && ruBoot.role === 'contractor' && ruBoot.status === 'locked') {
-        resetSession();
-        ruBoot = null;
-      }
-      if (ruBoot && ruBoot.role === 'contractor' && !S.trialUserId && S.contractorActor && Number(S.contractorActor.id) > 0) {
-        const curP = (ruBoot.people || []).find(p => Number(p.id) === Number(S.contractorActor.id));
-        if (!curP || curP.status !== 'active') {
-          S.contractorActor = null;
-          saveCfg();
+
+      // Chế độ chạy trên máy chủ: dữ liệu và xác thực đều ở máy chủ
+      DB = { boards: [], users: [], contractors: [], records: [], archives: [], audit: [], chats: { msgs: [], reads: {}, groups: [] }, nextId: 1000 };
+      try { const pb = await API.get('/api/public/boards'); DB.boards = (pb && pb.boards) || []; } catch (_) {}
+      applyViewMode();
+
+      let me = null;
+      try { me = await API.get('/api/me'); } catch (_) {}
+      if (!me || !me.authed || !me.actor) { resetSession(); showLogin(); return; }
+
+      const a = me.actor;
+      if (a.type === 'contractor') { S.realUserType = 'contractor'; S.realUserId = a.contractorId; }
+      else { S.realUserType = 'staff'; S.realUserId = a.userId; }
+      S.boardId = Number(a.boardId) || S.boardId;
+      saveCfg();
+
+      const ok = await loadServerDB();
+      if (!ok) { resetSession(); showLogin(); return; }
+
+      if (a.type === 'contractor') {
+        const c = DB.contractors[0];
+        const p = c && (c.people || []).find(x => Number(x.id) === Number(a.actorId));
+        if (a.actorId && p) S.contractorActor = personToActor(p);
+        if (!S.contractorActor) {
+          showLogin();
+          openContractorWhoModal(c, { isSwitch: false, onCancel: () => { serverLogout(); resetSession(); showLogin(); } });
+          return;
         }
       }
-      if (ruBoot && ruBoot.role === 'contractor' && !S.trialUserId && !S.contractorActor) {
-        showLogin();
-        openContractorWhoModal(ruBoot, {
-          isSwitch: false,
-          onCancel: () => {
-            resetSession();
-            showLogin();
-          }
-        });
-      } else if (currentUser()) {
-        showApp();
-      } else {
-        showLogin();
-      }
+      if (currentUser()) showApp(); else { resetSession(); showLogin(); }
     } catch (err) {
       console.error('Lỗi khởi chạy:', err);
-      DB = defaultDB();
       resetSession();
       showLogin();
     }
