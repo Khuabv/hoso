@@ -6324,9 +6324,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     const parts = [];
     const url = arcSafeUrl(d.link);
     if (url) {
-      let host = '';
-      try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (_) { host = ''; }
-      parts.push(`<a class="arc-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Mở: ${esc(url)}">🔗 Mở Link hồ sơ ↗${host ? ` <span>${esc(host)}</span>` : ''}</a>`);
+      parts.push(`<a class="arc-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Mở: ${esc(url)}">🔗 Mở Link hồ sơ ↗</a>`);
     } else if (d.link) {
       parts.push(`<span class="arc-link-bad" title="Chưa phải đường link (http/https) – bấm Sửa để cập nhật">${esc(d.link)}</span>`);
     }
