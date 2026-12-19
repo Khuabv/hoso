@@ -4485,6 +4485,75 @@ body.dark .la-tpill { color: #fca5a5; background: rgba(220, 38, 38, .14); border
   .ct-sec .ct-tbl td[data-l] { font-size: 12px; }
   .ct-sec .ct-tbl td[data-l]::before { flex-basis: 76px; }
 }
+/* ===== XEM TRƯỚC NHẬP EXCEL ĐẤU THẦU ===== */
+.bi-wrap { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.bi-file { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 12.5px; color: var(--ink2); }
+.bi-file b { font-weight: 600; color: var(--ink); word-break: break-all; }
+.bi-file span { color: var(--ink3); font-size: 11.5px; }
+.bi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bi-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink2); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.bi-chip b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.bi-chip.cur { background: var(--brand-l); border-color: #93c5fd; color: var(--brand-d); }
+.bi-chip.new.cur { background: var(--good-l); border-color: #86efac; color: var(--good-t); }
+.bi-chip.upd.cur { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.bi-chip.nb.cur { background: var(--surface-3); border-color: var(--line-strong); }
+.bi-map { font-size: 11.5px; color: var(--ink3); }
+.bi-map summary { cursor: pointer; font-weight: 500; color: var(--brand); width: max-content; }
+.bi-map-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.bi-map-list span { padding: 2px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink2); white-space: nowrap; }
+.bi-map-list span i { font-style: normal; color: var(--ink3); }
+.bi-map-list span.off { opacity: .6; }
+.bi-tools { display: flex; align-items: center; gap: 10px; }
+.bi-all { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink2); white-space: nowrap; cursor: pointer; }
+.bi-tools input[type=search] { flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 12.5px; }
+.bi-list { display: flex; flex-direction: column; gap: 4px; max-height: min(56vh, 560px); overflow-y: auto; padding-right: 2px; }
+.bi-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; transition: border-color .12s, background .12s; }
+.bi-row:hover { border-color: var(--line-strong); }
+.bi-row.on { border-color: #93c5fd; background: color-mix(in srgb, var(--brand-l) 45%, var(--surface)); }
+.bi-row.is-nb { opacity: .72; }
+.bi-row.is-nb.on { opacity: 1; }
+.bi-ck { margin: 2px 0 0; width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--brand); cursor: pointer; }
+.bi-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bi-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 11px; }
+.bi-code { font-weight: 600; font-size: 12px; color: var(--brand-d); font-variant-numeric: tabular-nums; }
+.bi-tag { padding: 0 7px; border-radius: 99px; font-weight: 500; line-height: 17px; white-space: nowrap; }
+.bi-tag.new { background: var(--good-l); color: var(--good-t); }
+.bi-tag.upd { background: #fef3c7; color: #92400e; }
+.bi-tag.nb { background: var(--surface-3); color: var(--ink3); }
+.bi-tag.urg { background: #fee2e2; color: #b91c1c; }
+.bi-st { padding: 0 7px; border-radius: 99px; line-height: 17px; font-weight: 500; background: var(--surface-3); color: var(--ink2); white-space: nowrap; }
+.bi-st.st-approved { background: var(--good-l); color: var(--good-t); }
+.bi-st.st-waiting { background: #fef3c7; color: #92400e; }
+.bi-st.st-overdue { background: #fee2e2; color: #b91c1c; }
+.bi-dl { color: var(--ink3); white-space: nowrap; }
+.bi-dl.over { color: #dc2626; font-weight: 500; }
+.bi-tt { font-size: 12.5px; line-height: 1.35; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 11px; color: var(--ink3); }
+.bi-meta > span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bi-more { margin-left: auto; border: 0; background: none; padding: 0; font: inherit; font-size: 11px; font-weight: 500; color: var(--brand); cursor: pointer; }
+.bi-cf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 11px; color: #92400e; }
+.bi-cf select { max-width: 100%; min-width: 0; flex: 1; font: inherit; font-size: 11.5px; padding: 3px 6px; border-radius: 7px; border: 1px solid #fcd34d; background: var(--surface); color: var(--ink); }
+.bi-det { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: 4px; padding-top: 5px; border-top: 1px dashed var(--line); cursor: auto; }
+.bi-kv { display: flex; gap: 6px; font-size: 11.5px; min-width: 0; }
+.bi-kv span { flex: 0 0 104px; color: var(--ink3); }
+.bi-kv b { flex: 1; min-width: 0; font-weight: 500; color: var(--ink2); overflow-wrap: anywhere; }
+.bi-kv.chg b { color: #b45309; }
+.bi-kv s { color: var(--ink3); font-weight: 400; }
+.bi-src { font-style: normal; margin-left: 5px; padding: 0 5px; border-radius: 5px; background: var(--brand-l); color: var(--brand-d); font-size: 10px; font-weight: 600; white-space: nowrap; }
+.bi-subs { color: var(--brand-d); }
+.bi-empty { padding: 18px; text-align: center; color: var(--ink3); font-size: 12.5px; }
+.bi-acts { align-items: center; margin-top: 2px; }
+.bi-selinfo { margin-right: auto; font-size: 12px; color: var(--ink3); font-weight: 500; }
+body.dark .bi-tag.upd, body.dark .bi-st.st-waiting { background: rgba(217, 119, 6, .2); color: #fcd34d; }
+body.dark .bi-tag.urg, body.dark .bi-st.st-overdue { background: rgba(220, 38, 38, .2); color: #fca5a5; }
+@media (max-width: 760px) {
+  .bi-det { grid-template-columns: 1fr; }
+  .bi-kv span { flex-basis: 96px; }
+  .bi-list { max-height: none; }
+  .bi-acts { flex-wrap: wrap; position: sticky; bottom: -12px; z-index: 2; margin: 0 -12px -12px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  .bi-selinfo { width: 100%; }
+}
+
 /* ===== MENU CHỌN BAN QLDA (thay danh sách mặc định của trình duyệt, đồng bộ giao diện) ===== */
 .bs-menu { position: fixed; z-index: 400; min-width: 220px; max-width: min(340px, calc(100vw - 16px)); max-height: min(60vh, 420px); overflow-y: auto;
   padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md);
@@ -8980,8 +9049,12 @@ th { font-weight: 600; }
     { k: 'task_code', l: 'Mã hồ sơ / công việc' },
     { k: 'task_title', l: 'Tiêu đề công việc', full: true },
     { k: 'func_group', l: 'Nhóm chức năng / Hình thức' },
+    { k: 'topic', l: 'Chủ đề', full: true },
     { k: 'deadline', l: 'Deadline' },
     { k: 'status', l: 'Trạng thái' },
+    { k: 'progress', l: 'Số việc đã xử lý' },
+    { k: 'cur_step', l: 'Bước hiện tại', full: true },
+    { k: 'dept', l: 'Phòng ban yêu cầu' },
     { k: 'created_at', l: 'Thời gian tạo' },
     { k: 'received_at', l: 'Thời gian nhận việc' },
     { k: 'requester', l: 'Người yêu cầu' },
@@ -9539,7 +9612,7 @@ th { font-weight: 600; }
       toast('Đã xuất file Excel bảng Đấu thầu');
     };
 
-    // Nhập Excel: lấy mã HS.xx.xxxxxx (và HS.xx.xxxxxx.xx), gộp theo mã gốc, khớp với gói thầu đã có theo Số Mysgr / Nội dung
+    // Nhập Excel: tự nhận cột, gộp mục con HS.xx.xxxxxx.xx vào gói thầu gốc, xem trước rồi mới nhập
     if (canAdd && $('#bidImp', v)) {
       const f = $('#bidImpFile', v);
       $('#bidImp', v).onclick = () => { f.value = ''; f.click(); };
@@ -9549,134 +9622,315 @@ th { font-weight: 600; }
         if (typeof XLSX === 'undefined') return toast('Thư viện Excel chưa tải xong, vui lòng thử lại sau giây lát', 1);
         const reader = new FileReader();
         reader.onload = (ev) => {
+          let parsed;
           try {
-            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-            const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-            if (!raw.length) return toast('File Excel trống', 1);
-            const pick = (row, keys) => {
-              const rk = Object.keys(row);
-              for (const k of keys) {
-                const nk = norm(k);
-                const hit = rk.find(x => norm(x) === nk || norm(x).includes(nk));
-                if (hit && String(row[hit]).trim() !== '') return String(row[hit]).trim();
-              }
-              return '';
-            };
-            const re = /^(HS\.\d{2}\.\d{6})(?:\.(\d{2}))?$/i;
-            const grouped = new Map();
-            let skipped = 0;
-            raw.forEach(r => {
-              const m = re.exec(pick(r, ['mã hồ sơ', 'mã công việc', 'số hồ sơ mysgr', 'mysgr', 'mã hs']));
-              if (!m) { skipped++; return; }
-              const code = m[1].toUpperCase(), subNum = m[2] !== undefined ? Number(m[2]) : -1;
-              const rec = {
-                code, subNum,
-                title: pick(r, ['tiêu đề', 'nội dung gói thầu', 'nội dung']),
-                func_group: pick(r, ['nhóm chức năng', 'hình thức gói thầu', 'hình thức']),
-                contractor: pick(r, ['nhà thầu', 'đơn vị thực hiện']),
-                deadline: pick(r, ['deadline', 'hạn xử lý']), status: pick(r, ['trạng thái']),
-                created_at: pick(r, ['thời gian tạo', 'ngày tạo']), received_at: pick(r, ['thời gian nhận việc', 'ngày nhận']),
-                requester: pick(r, ['người yêu cầu']), assignee: pick(r, ['người nhận việc', 'người xử lý']),
-                priority: pick(r, ['mức độ ưu tiên', 'ưu tiên']), importance: pick(r, ['mức độ quan trọng', 'quan trọng']),
-                val_hs: parseNum(pick(r, ['giá trị hs', 'giá trị hồ sơ'])), val_plhd: parseNum(pick(r, ['giá trị plhđ', 'giá trị phụ lục'])),
-                val_hd_pl: parseNum(pick(r, ['giá trị hđ', 'giá trị hợp đồng'])), tmdt_val: parseNum(pick(r, ['tmdt', 'ngân sách'])),
-                note: pick(r, ['ghi chú', 'vướng mắc'])
-              };
-              const cur = grouped.get(code);
-              if (!cur) grouped.set(code, { base: rec, best: subNum >= 0 ? rec : null });
-              else if (subNum < 0) cur.base = rec;
-              else if (!cur.best || subNum > cur.best.subNum) cur.best = rec;
-            });
-            if (!grouped.size) return toast(`Không tìm thấy mã hợp lệ dạng HS.xx.xxxxxx (bỏ qua ${skipped} dòng)`, 1);
-            const merged = [];
-            grouped.forEach(({ base, best }) => {
-              const m = { ...base };
-              if (best) Object.keys(best).forEach(k => { if (!m[k] && best[k]) m[k] = best[k]; });
-              merged.push(m);
-            });
-            const sim = (a, b) => {
-              const s1 = norm(a), s2 = norm(b);
-              if (!s1 || !s2) return 0;
-              if (s1 === s2) return 1;
-              let same = 0;
-              for (let i = 0; i < Math.min(s1.length, s2.length); i++) if (s1[i] === s2[i]) same++;
-              return same / Math.max(s1.length, s2.length);
-            };
-            const conflicts = [], direct = [];
-            merged.forEach(rec => {
-              let hit = allList.find(p => norm(p.mysgr_no) === norm(rec.code));
-              if (!hit) { let bs = 0; allList.forEach(p => { const s = sim(p.mysgr_no, rec.code); if (s >= 0.8 && s > bs) { bs = s; hit = p; } }); }
-              if (!hit && rec.title) hit = allList.find(p => norm(p.content) === norm(rec.title));
-              if (hit && rec.title && hit.content && norm(rec.title) !== norm(hit.content)) conflicts.push({ pkg: hit, rec });
-              else direct.push({ pkg: hit || null, rec, keep: !!hit });
-            });
-            const commit = (resolved) => {
-              const ops = [...direct, ...resolved];
-              let added = 0, updated = 0;
-              saveBid('Nhập Excel', `Cập nhật/thêm ${ops.length} gói thầu từ ${file.name}`, () => {
-                ops.forEach(({ pkg, rec, keep }) => {
-                  const td0 = (pkg && pkg.task_detail) || {};
-                  const sub = {
-                    task_code: rec.code, task_title: rec.title || (pkg && pkg.content) || '',
-                    func_group: rec.func_group || (pkg && pkg.method) || '',
-                    deadline: rec.deadline || td0.deadline || '', status: rec.status || td0.status || '',
-                    created_at: rec.created_at || td0.created_at || '', received_at: rec.received_at || td0.received_at || '',
-                    requester: rec.requester || td0.requester || '', assignee: rec.assignee || (pkg && pkg.handler) || '',
-                    priority: rec.priority || td0.priority || '', importance: rec.importance || td0.importance || ''
-                  };
-                  if (pkg) {
-                    updated++;
-                    if (!pkg.mysgr_no) pkg.mysgr_no = rec.code;
-                    if (!keep && rec.title) pkg.content = rec.title;
-                    if (rec.func_group) pkg.method = rec.func_group;
-                    if (rec.contractor) pkg.contractor_name = rec.contractor;
-                    if (rec.assignee) pkg.handler = rec.assignee;
-                    BID_NUM.forEach(k => { if (rec[k]) pkg[k] = rec[k]; });
-                    if (rec.note) pkg.note = rec.note;
-                    pkg.task_detail = { ...td0, ...sub };
-                  } else {
-                    added++;
-                    const item = { id: DB.nextId++, board_id: Number(aid), tmdt_scope: '', task_detail: sub, created_at: nowStr(), created_by: actorDisplayName() };
-                    BID_TXT.forEach(k => { item[k] = ''; });
-                    Object.assign(item, { mysgr_no: rec.code, content: rec.title || rec.code, method: rec.func_group || '', contractor_name: rec.contractor || '', handler: rec.assignee || '', note: rec.note || '' });
-                    BID_NUM.forEach(k => { item[k] = rec[k] || 0; });
-                    DB.packages.push(item);
-                  }
-                });
-              }, Number(aid));
-              toast(`Đã nhập Excel: thêm ${added}, cập nhật ${updated} gói thầu${skipped ? ` · bỏ qua ${skipped} dòng không có mã HS` : ''}`);
-              rerender();
-            };
-            if (!conflicts.length) return commit([]);
-            UI.openModal(`Nội dung gói thầu khác nhau (${conflicts.length} hồ sơ)`, `
-              <div class="note-box" style="margin-bottom:10px">Các hồ sơ dưới đây trùng <b>Số hồ sơ Mysgr</b> nhưng khác <b>Nội dung gói thầu</b>. Chọn nội dung muốn giữ:</div>
-              <form id="bidCfF">
-                ${conflicts.map((c, i) => `
-                  <fieldset class="bid-cf">
-                    <legend>${esc(c.rec.code)}</legend>
-                    <label><input type="radio" name="cf_${i}" value="old" checked><span><b>Giữ nội dung hiện tại:</b> ${esc(c.pkg.content)}</span></label>
-                    <label><input type="radio" name="cf_${i}" value="new"><span><b>Lấy từ Excel:</b> ${esc(c.rec.title)}</span></label>
-                  </fieldset>`).join('')}
-                <div class="form-acts">
-                  <button type="button" class="btn" id="cfCancel">Hủy nhập</button>
-                  <button type="submit" class="btn primary">Xác nhận &amp; nhập dữ liệu</button>
-                </div>
-              </form>`);
-            $('#cfCancel').onclick = () => UI.closeModal();
-            $('#bidCfF').onsubmit = (fe) => {
-              fe.preventDefault();
-              const fd = new FormData(fe.target);
-              const resolved = conflicts.map((c, i) => ({ pkg: c.pkg, rec: c.rec, keep: fd.get(`cf_${i}`) !== 'new' }));
-              UI.closeModal();
-              commit(resolved);
-            };
+            parsed = bidParseImport(XLSX.read(new Uint8Array(ev.target.result), { type: 'array' }), Number(aid));
           } catch (err) {
-            toast('Lỗi đọc file Excel: ' + (err && err.message ? err.message : err), 1);
+            return toast('Lỗi đọc file Excel: ' + (err && err.message ? err.message : err), 1);
           }
+          if (!parsed.items.length) return toast(`Không tìm thấy mã hồ sơ dạng HS.xx.xxxxxx${parsed.skipped ? ` (bỏ qua ${parsed.skipped} dòng)` : ''}`, 1);
+          openBidImportPreview(parsed, file.name, allList, Number(aid), rerender);
         };
         reader.readAsArrayBuffer(file);
       };
     }
+  }
+
+  // ===== NHẬP EXCEL ĐẤU THẦU: nhận cột tự động (vd. file "Tra cứu công việc" MySGR) + xem trước =====
+  const BID_IMP_MAP = [
+    { k: 'code', l: 'Số hồ sơ Mysgr', keys: ['mã hồ sơ/ công việc', 'mã hồ sơ', 'mã công việc', 'số hồ sơ mysgr', 'mysgr', 'mã hs'] },
+    { k: 'title', l: 'Nội dung gói thầu', keys: ['tiêu đề', 'nội dung gói thầu', 'nội dung'] },
+    { k: 'topic', l: 'Hình thức · Chủ đề', keys: ['chủ đề', 'hình thức gói thầu', 'hình thức'] },
+    { k: 'group', l: 'Nhóm chức năng', keys: ['nhóm chức năng'] },
+    { k: 'kind', l: 'Loại công việc', keys: ['tên loại công việc', 'loại công việc'] },
+    { k: 'dept_req', l: 'Phòng ban yêu cầu', keys: ['phòng ban yêu cầu'] },
+    { k: 'dept_do', l: 'Bước hiện tại (phòng ban)', keys: ['phòng ban thực hiện'] },
+    { k: 'deadline', l: 'Deadline', keys: ['deadline', 'hạn xử lý'] },
+    { k: 'status', l: 'Trạng thái', keys: ['trạng thái'] },
+    { k: 'progress', l: 'Số việc đã xử lý', keys: ['số công việc đã xử lý', 'số việc đã xử lý'] },
+    { k: 'created_at', l: 'Thời gian tạo', keys: ['thời gian tạo', 'ngày tạo'] },
+    { k: 'received_at', l: 'Thời gian nhận việc', keys: ['thời gian nhận việc', 'ngày nhận'] },
+    { k: 'requester', l: 'Người phụ trách', keys: ['người yêu cầu'] },
+    { k: 'assignee', l: 'Người xử lý', keys: ['người nhận việc', 'người nhận', 'người xử lý'] },
+    { k: 'priority', l: 'Mức độ ưu tiên', keys: ['mức độ ưu tiên', 'ưu tiên'] },
+    { k: 'importance', l: 'Mức độ quan trọng', keys: ['mức độ quan trọng'] },
+    { k: 'contractor', l: 'Nhà thầu đang trình', keys: ['nhà thầu đang trình', 'nhà thầu', 'đơn vị thi công'] },
+    { k: 'project', l: 'Dự án/Công trình', keys: ['dự án/công trình', 'dự án', 'công trình'] },
+    { k: 'val_hs', l: 'Giá trị HS đang trình', keys: ['giá trị hs đang trình', 'giá trị trước thuế', 'giá trị hs', 'giá trị hồ sơ'] },
+    { k: 'val_plhd', l: 'Giá trị PLHĐ', keys: ['giá trị phê duyệt', 'giá trị plhđ', 'giá trị phụ lục'] },
+    { k: 'val_hd_pl', l: 'Giá trị HĐ + PL đã ký', keys: ['giá trị hđ + pl', 'giá trị hợp đồng'] },
+    { k: 'tmdt_val', l: 'TMĐT/Ngân sách', keys: ['giá trị tmđt', 'tmđt', 'ngân sách'] },
+    { k: 'note', l: 'Ghi chú/ Vướng mắc', keys: ['ghi chú', 'vướng mắc'] }
+  ];
+  const bidImpPerson = (raw) => {
+    let x = String(raw || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    if (!x) return '';
+    // "Khoa, Bui Van" → "Bui Van Khoa"; nếu trùng tên người dùng (bỏ dấu) thì lấy đúng tên có dấu
+    if (x.includes(',')) { const i = x.indexOf(','); x = (x.slice(i + 1).trim() + ' ' + x.slice(0, i).trim()).trim(); }
+    const u = DB.users.find(z => !z.hidden && norm(z.name) === norm(x));
+    return u ? u.name : x;
+  };
+  const bidImpDept = (raw) => String(raw || '').replace(/^\s*\[[^\]]*\]\s*-\s*/, '').trim();
+  const bidMethodShort = (topic) => {
+    const t = norm(topic);
+    if (!t) return '';
+    if (/tong\s*muc\s*dau\s*tu/.test(t)) return 'Cập nhật TMĐT';
+    if (/ho\s*so\s*moi\s*thau|\bboq\b/.test(t)) return 'HSMT · BOQ · DS nhà thầu';
+    if (/chao\s*gia\s*canh\s*tranh/.test(t)) return 'Chào giá cạnh tranh';
+    if (/rut\s*gon/.test(t)) return 'Đấu thầu rút gọn';
+    if (/chi\s*dinh\s*thau/.test(t)) return 'Chỉ định thầu';
+    if (/tu\s*van/.test(t)) return 'Lựa chọn NT tư vấn';
+    if (/^hop\s*dong/.test(t)) return 'Ký hợp đồng (đã duyệt NT)';
+    if (/dau\s*thau/.test(t)) return 'Đấu thầu';
+    return String(topic).replace(/\s+/g, ' ').trim();
+  };
+  function bidParseImport(wb, boardId) {
+    const codeRe = /^(HS\.\d{2}\.\d{6})(?:\.(\d{1,3}))?\b/i;
+    let raw = [], sheet = '';
+    for (const sn of wb.SheetNames) {
+      const r = XLSX.utils.sheet_to_json(wb.Sheets[sn], { defval: '', raw: false });
+      if (!r.length) continue;
+      const hasCode = r.some(x => Object.values(x).some(val => codeRe.test(String(val).trim())));
+      if (!raw.length || hasCode) { raw = r; sheet = sn; }
+      if (hasCode) break;
+    }
+    const headers = raw.length ? Object.keys(raw[0]).filter(h => !/^__EMPTY/.test(h)) : [];
+    // Ghép cột: khớp chính xác trước, sau đó khớp gần đúng; mỗi cột Excel chỉ dùng 1 lần
+    const col = {}, used = new Set();
+    const nh = headers.map(h => [h, norm(h).replace(/\s+/g, ' ')]);
+    [0, 1].forEach(pass => BID_IMP_MAP.forEach(m => {
+      if (col[m.k]) return;
+      for (const key of m.keys) {
+        const nk = norm(key);
+        const hit = nh.find(([h, n]) => !used.has(h) && (pass === 0 ? n === nk : n.includes(nk)));
+        if (hit) { col[m.k] = hit[0]; used.add(hit[0]); return; }
+      }
+    }));
+    const get = (row, k) => col[k] ? String(row[col[k]] == null ? '' : row[col[k]]).replace(/\s+/g, ' ').trim() : '';
+    const groups = new Map();
+    let skipped = 0;
+    raw.forEach(row => {
+      let c = get(row, 'code');
+      if (!codeRe.test(c)) c = (Object.values(row).map(x => String(x).trim()).find(x => codeRe.test(x)) || '');
+      const m = codeRe.exec(c);
+      if (!m) { skipped++; return; }
+      const code = m[1].toUpperCase();
+      const rec = { sub: m[2] !== undefined ? Number(m[2]) : -1 };
+      BID_IMP_MAP.forEach(f => { if (f.k !== 'code') rec[f.k] = get(row, f.k); });
+      if (!groups.has(code)) groups.set(code, { base: null, subs: [] });
+      const g = groups.get(code);
+      if (rec.sub < 0) g.base = rec; else g.subs.push(rec);
+    });
+    const tms = (x) => { const d = bidParseDl(x); return d ? d.getTime() : 0; };
+    const ctrs = DB.contractors.filter(c => Number(c.board_id) === Number(boardId) || !c.board_id).map(c => c.company).filter(Boolean);
+    const items = [];
+    const p2 = (n) => '.' + String(n).padStart(2, '0');
+    groups.forEach((g, code) => {
+      // Mục con .xx càng lớn càng mới: ưu tiên bổ sung dữ liệu cho hồ sơ gốc theo thứ tự .xx giảm dần
+      const subs = g.subs.slice().sort((a, b) => (b.sub - a.sub) || (tms(b.created_at) - tms(a.created_at)));
+      const last = subs[0] || null;
+      const base = g.base;
+      const src = {};
+      // Hồ sơ gốc có dữ liệu thì giữ; trường còn trống lấy từ mục con có .xx lớn nhất có dữ liệu
+      const pickV = (k, as) => {
+        if (base && base[k]) return base[k];
+        const x = subs.find(z => z[k]);
+        if (x) { src[as || k] = p2(x.sub); return x[k]; }
+        return '';
+      };
+      // Thông tin bước xử lý (Trạng thái, Deadline, Bước hiện tại, Người xử lý, Nhận việc): lấy từ mục con lớn nhất, chưa có thì lấy hồ sơ gốc
+      const pickStep = (k, as) => {
+        const x = subs.find(z => z[k]);
+        if (x) { src[as || k] = p2(x.sub); return x[k]; }
+        return (base && base[k]) || '';
+      };
+      const title = pickV('title', 'content').replace(/\s*\[sub-?task.*$/i, '').replace(/[\s:·,-]+$/, '').trim();
+      const topic = pickV('topic');
+      if (src.topic) src.method = src.topic;
+      const nt = norm(topic + ' ' + title);
+      const nonBid = /cap\s*nhat\s*tong\s*muc\s*dau\s*tu/.test(nt) || /cong\s*nghe\s*thong\s*tin/.test(norm(pickV('group')));
+      let contractor = pickV('contractor', 'contractor_name');
+      if (!contractor) contractor = ctrs.find(c => norm(c).length > 6 && norm(title).includes(norm(c))) || '';
+      const stepRow = subs.find(z => z.kind || z.dept_do) || null;
+      if (stepRow) src.cur_step = p2(stepRow.sub);
+      const step = stepRow ? [stepRow.kind, bidImpDept(stepRow.dept_do)].filter(Boolean).join(' · ') + (stepRow.status ? ` (${stepRow.status})` : '') : '';
+      const requester = bidImpPerson(pickV('requester', 'pic'));
+      items.push({
+        code, title, topic, method: bidMethodShort(topic), isBid: !nonBid,
+        // Trạng thái & Deadline: mục con lớn nhất ghi đè dòng gốc
+        status: pickStep('status'), progress: pickV('progress'),
+        deadline: pickStep('deadline'), created_at: pickV('created_at'),
+        received_at: pickStep('received_at'),
+        pic: requester, handler: bidImpPerson(pickStep('assignee', 'handler')),
+        requester, cur_step: step, dept: bidImpDept(pickV('dept_req', 'dept')),
+        priority: [base, ...subs].some(x => x && /khan/.test(norm(x.priority))) ? 'Khẩn cấp' : pickV('priority'),
+        importance: pickV('importance'), contractor, project: pickV('project', 'project_name'), note: pickV('note'),
+        val_hs: parseNum(pickV('val_hs')), val_plhd: parseNum(pickV('val_plhd')), val_hd_pl: parseNum(pickV('val_hd_pl')), tmdt_val: parseNum(pickV('tmdt_val')),
+        nSub: subs.length, subList: subs.map(z => p2(z.sub)), hasBase: !!base, src
+      });
+    });
+    return { items, col, headers, sheet, rows: raw.length, skipped };
+  }
+  function openBidImportPreview(parsed, fileName, allList, boardId, rerender) {
+    const { items } = parsed;
+    // Khớp với gói thầu đã có: đúng Số hồ sơ Mysgr, nếu không có thì đúng Nội dung
+    const subOf = (it) => ({
+      task_code: it.code, task_title: it.title, func_group: it.method, topic: it.topic, deadline: it.deadline, status: it.status,
+      progress: it.progress, cur_step: it.cur_step, dept: it.dept, created_at: it.created_at, received_at: it.received_at,
+      requester: it.requester, assignee: it.handler, priority: it.priority, importance: it.importance
+    });
+    const SHOW = [
+      ['content', 'Nội dung gói thầu'], ['method', 'Hình thức'], ['topic', 'Chủ đề'], ['status', 'Trạng thái'], ['progress', 'Số việc đã xử lý'],
+      ['deadline', 'Deadline'], ['cur_step', 'Bước hiện tại'], ['pic', 'Người phụ trách'], ['handler', 'Người xử lý'], ['dept', 'Phòng ban yêu cầu'],
+      ['created_at', 'Thời gian tạo'], ['received_at', 'Nhận việc'], ['priority', 'Ưu tiên'], ['importance', 'Quan trọng'],
+      ['contractor_name', 'Nhà thầu'], ['project_name', 'Dự án/Công trình'], ['val_hs', 'Giá trị HS'], ['val_plhd', 'Giá trị PLHĐ'], ['note', 'Ghi chú']
+    ];
+    const SUBK = new Set(['topic', 'status', 'progress', 'deadline', 'cur_step', 'dept', 'created_at', 'received_at', 'priority', 'importance']);
+    const newVal = (it, k) => ({ content: it.title, method: it.method, pic: it.pic, handler: it.handler, contractor_name: it.contractor, project_name: it.project, note: it.note, val_hs: it.val_hs, val_plhd: it.val_plhd }[k] ?? it[k] ?? '');
+    const oldVal = (pk, k) => pk ? (SUBK.has(k) ? ((pk.task_detail || {})[k] || '') : (pk[k] || '')) : '';
+    // Các trường chỉ điền khi đang trống (không ghi đè dữ liệu đã nhập tay)
+    const FILL_ONLY = new Set(['pic', 'contractor_name', 'project_name']);
+    const fmtV = (k, x) => (k === 'val_hs' || k === 'val_plhd') ? (x ? fmtMoney(x) : '') : String(x || '');
+    const rows = items.map((it, i) => {
+      let pkg = allList.find(pk => pk.mysgr_no && norm(String(pk.mysgr_no).split(/\s|;|,/)[0]) === norm(it.code)) || null;
+      if (!pkg && it.title) pkg = allList.find(pk => pk.content && norm(pk.content) === norm(it.title)) || null;
+      const conflict = !!(pkg && it.title && pkg.content && norm(pkg.content) !== norm(it.title));
+      const changes = pkg ? SHOW.filter(([k]) => {
+        if (k === 'content') return false;
+        const nv = fmtV(k, newVal(it, k)), ov = fmtV(k, oldVal(pkg, k));
+        if (FILL_ONLY.has(k) && ov) return false;
+        return nv && nv !== ov;
+      }).map(x => x[1]) : [];
+      return { i, it, pkg, conflict, changes, on: it.isBid && (!pkg || changes.length > 0 || conflict), cf: 'old', open: false };
+    });
+    const cnt = { all: rows.length, new: rows.filter(r => !r.pkg && r.it.isBid).length, upd: rows.filter(r => r.pkg && r.it.isBid).length, nb: rows.filter(r => !r.it.isBid).length };
+    let flt = 'all', q = '';
+    const mappedN = Object.keys(parsed.col).length;
+    const unmapped = parsed.headers.filter(h => !Object.values(parsed.col).includes(h));
+    const stPill = (it) => {
+      const st = bidStatus({ task_detail: { status: it.status, deadline: it.deadline } });
+      return it.status || it.deadline ? `<span class="bi-st st-${st.key || 'none'}" title="${esc(st.tip)}">${esc(it.status || '—')}${it.progress ? ` · ${esc(it.progress)}` : ''}</span>` : '';
+    };
+    const rowHtml = (r) => {
+      const it = r.it;
+      const dl = bidParseDl(it.deadline);
+      const tag = !it.isBid ? '<span class="bi-tag nb">Không phải gói thầu</span>'
+        : r.pkg ? `<span class="bi-tag upd">${r.changes.length || r.conflict ? `Cập nhật · ${r.changes.length + (r.conflict ? 1 : 0)} trường` : 'Đã có · không đổi'}</span>`
+        : '<span class="bi-tag new">Mới</span>';
+      const det = r.open ? `<div class="bi-det">${SHOW.map(([k, l]) => {
+        const nv = fmtV(k, newVal(it, k)), ov = fmtV(k, oldVal(r.pkg, k));
+        if (!nv && !ov) return '';
+        const keep = r.pkg && ((FILL_ONLY.has(k) && ov) || (k === 'content' && r.conflict));
+        const chg = r.pkg && !keep && nv && nv !== ov && k !== 'content';
+        const from = !keep && nv && it.src[k] ? `<em class="bi-src" title="Lấy từ mục con ${esc(it.code + it.src[k])}">${esc(it.src[k])}</em>` : '';
+        return `<div class="bi-kv ${chg ? 'chg' : ''}"><span>${esc(l)}</span><b>${chg && ov ? `<s>${esc(ov)}</s> → ` : ''}${esc(keep ? ov : (nv || ov))}${from}</b></div>`;
+      }).join('')}</div>` : '';
+      return `<div class="bi-row ${r.on ? 'on' : ''} ${!it.isBid ? 'is-nb' : r.pkg ? 'is-upd' : 'is-new'}" data-i="${r.i}">
+        <input type="checkbox" class="bi-ck" ${r.on ? 'checked' : ''} aria-label="Chọn ${esc(it.code)}">
+        <div class="bi-main">
+          <div class="bi-l1"><span class="bi-code">${esc(it.code)}</span>${tag}${stPill(it)}${it.deadline ? `<span class="bi-dl ${dl && dl.getTime() < Date.now() && !/duyet|hoan/.test(norm(it.status)) ? 'over' : ''}">⏰ ${esc(it.deadline)}</span>` : ''}${/khan/.test(norm(it.priority)) ? '<span class="bi-tag urg">Khẩn cấp</span>' : ''}</div>
+          <div class="bi-tt">${esc(it.title || '—')}</div>
+          <div class="bi-meta">${it.method ? `<span title="${esc(it.topic)}">📋 ${esc(it.method)}</span>` : ''}${it.cur_step ? `<span>➜ ${esc(it.cur_step)}</span>` : ''}${(() => { const pic = (r.pkg && r.pkg.pic) || it.pic; return pic || it.handler ? `<span>👤 ${esc(pic || '—')}${it.handler && it.handler !== pic ? ` → ${esc(it.handler)}` : ''}</span>` : ''; })()}${it.nSub ? `<span class="bi-subs" title="Dữ liệu bổ sung theo thứ tự mục con lớn → nhỏ: ${esc(it.subList.join(', '))}">${it.hasBase ? '' : 'Chưa có dòng gốc · '}${it.nSub} mục con · bổ sung từ ${esc(it.subList.slice(0, 3).join(' › '))}${it.nSub > 3 ? '…' : ''}</span>` : ''}<button type="button" class="bi-more" data-more="${r.i}">${r.open ? 'Thu gọn ▴' : 'Chi tiết ▾'}</button></div>
+          ${r.conflict ? `<div class="bi-cf"><span>Nội dung khác bản đang có:</span><select data-cf="${r.i}"><option value="old" ${r.cf === 'old' ? 'selected' : ''}>Giữ: ${esc(r.pkg.content.length > 70 ? r.pkg.content.slice(0, 70) + '…' : r.pkg.content)}</option><option value="new" ${r.cf === 'new' ? 'selected' : ''}>Lấy nội dung từ Excel</option></select></div>` : ''}
+          ${det}
+        </div>
+      </div>`;
+    };
+    const shown = () => {
+      const nq = norm(q);
+      return rows.filter(r => {
+        if (flt === 'new' && (r.pkg || !r.it.isBid)) return false;
+        if (flt === 'upd' && (!r.pkg || !r.it.isBid)) return false;
+        if (flt === 'nb' && r.it.isBid) return false;
+        return !nq || norm([r.it.code, r.it.title, r.it.method, r.it.cur_step, r.it.pic, r.it.handler, r.it.status].join(' ')).includes(nq);
+      });
+    };
+    UI.openModal(`Xem trước nhập Excel – ${items.length} hồ sơ`, `
+      <div class="bi-wrap">
+        <div class="bi-file">📄 <b>${esc(fileName)}</b><span>Sheet “${esc(parsed.sheet)}” · ${parsed.rows} dòng → ${items.length} hồ sơ gốc${parsed.skipped ? ` · bỏ qua ${parsed.skipped} dòng không có mã HS` : ''}</span></div>
+        <div class="bi-chips">
+          ${[['all', 'Tất cả', cnt.all], ['new', 'Thêm mới', cnt.new], ['upd', 'Đã có', cnt.upd], ['nb', 'Không phải gói thầu', cnt.nb]].map(([k, l, n]) => `<button type="button" class="bi-chip ${k}" data-flt="${k}">${l}<b>${n}</b></button>`).join('')}
+        </div>
+        <details class="bi-map"><summary>Tự nhận ${mappedN} cột${unmapped.length ? ` · bỏ qua ${unmapped.length} cột` : ''}</summary>
+          <div class="bi-map-list">${BID_IMP_MAP.filter(m => parsed.col[m.k]).map(m => `<span><i>${esc(parsed.col[m.k])}</i> → ${esc(m.l)}</span>`).join('')}${unmapped.map(h => `<span class="off"><i>${esc(h)}</i> · không dùng</span>`).join('')}</div>
+        </details>
+        <div class="bi-tools">
+          <label class="bi-all"><input type="checkbox" id="biAll"> Chọn tất cả</label>
+          <input type="search" id="biQ" placeholder="Tìm mã, nội dung, người…" autocomplete="off">
+        </div>
+        <div class="bi-list" id="biList"></div>
+        <div class="form-acts bi-acts">
+          <span class="bi-selinfo" id="biSel"></span>
+          <button type="button" class="btn" id="biCancel">Hủy</button>
+          <button type="button" class="btn primary" id="biOk">Nhập</button>
+        </div>
+      </div>`, { wide: true });
+    const list = $('#biList');
+    const sync = () => {
+      const sh = shown();
+      list.innerHTML = sh.length ? sh.map(rowHtml).join('') : '<div class="bi-empty">Không có hồ sơ phù hợp</div>';
+      const nOn = rows.filter(r => r.on).length;
+      const nNew = rows.filter(r => r.on && !r.pkg).length;
+      $('#biSel').textContent = `Đã chọn ${nOn}/${rows.length}${nOn ? ` · ${nNew} mới, ${nOn - nNew} cập nhật` : ''}`;
+      $('#biOk').textContent = `Nhập ${nOn} gói thầu`;
+      $('#biOk').disabled = !nOn;
+      $('#biAll').checked = sh.length > 0 && sh.every(r => r.on);
+      $('#biAll').indeterminate = !$('#biAll').checked && sh.some(r => r.on);
+      $$('.bi-chip').forEach(b => b.classList.toggle('cur', b.dataset.flt === flt));
+    };
+    sync();
+    $$('.bi-chip').forEach(b => b.onclick = () => { flt = b.dataset.flt; sync(); });
+    $('#biQ').oninput = (e) => { q = e.target.value; sync(); };
+    $('#biAll').onchange = (e) => { const on = e.target.checked; shown().forEach(r => { r.on = on; }); sync(); };
+    list.onclick = (e) => {
+      const more = e.target.closest('[data-more]');
+      if (more) { const r = rows[+more.dataset.more]; r.open = !r.open; sync(); return; }
+      if (e.target.closest('select, .bi-cf')) return;
+      const row = e.target.closest('.bi-row');
+      if (!row) return;
+      const r = rows[+row.dataset.i];
+      r.on = e.target.classList.contains('bi-ck') ? e.target.checked : !r.on;
+      sync();
+    };
+    list.onchange = (e) => { const s2 = e.target.closest('[data-cf]'); if (s2) rows[+s2.dataset.cf].cf = s2.value; };
+    $('#biCancel').onclick = () => UI.closeModal();
+    $('#biOk').onclick = () => {
+      const ops = rows.filter(r => r.on);
+      if (!ops.length) return;
+      let added = 0, updated = 0;
+      saveBid('Nhập Excel', `Cập nhật/thêm ${ops.length} gói thầu từ ${fileName}`, () => {
+        ops.forEach(({ it, pkg, conflict, cf }) => {
+          const sub = subOf(it);
+          if (pkg) {
+            updated++;
+            const td0 = pkg.task_detail || {};
+            const td = { ...td0 };
+            Object.keys(sub).forEach(k => { if (sub[k]) td[k] = sub[k]; });
+            if (!pkg.mysgr_no) pkg.mysgr_no = it.code;
+            if (it.title && (!pkg.content || (conflict && cf === 'new'))) pkg.content = it.title;
+            if (it.method) pkg.method = it.method;
+            if (it.handler) pkg.handler = it.handler;
+            if (it.pic && !pkg.pic) pkg.pic = it.pic;
+            if (it.contractor && !pkg.contractor_name) pkg.contractor_name = it.contractor;
+            if (it.project && !pkg.project_name) pkg.project_name = it.project;
+            BID_NUM.forEach(k => { if (it[k]) pkg[k] = it[k]; });
+            if (it.note) pkg.note = it.note;
+            td.task_code = pkg.mysgr_no; td.task_title = pkg.content; td.func_group = pkg.method; td.assignee = pkg.handler;
+            pkg.task_detail = td;
+          } else {
+            added++;
+            const item = { id: DB.nextId++, board_id: boardId, tmdt_scope: '', task_detail: sub, created_at: nowStr(), created_by: actorDisplayName() };
+            BID_TXT.forEach(k => { item[k] = ''; });
+            Object.assign(item, { mysgr_no: it.code, content: it.title || it.code, method: it.method, contractor_name: it.contractor, project_name: it.project, pic: it.pic, handler: it.handler, note: it.note });
+            BID_NUM.forEach(k => { item[k] = it[k] || 0; });
+            DB.packages.push(item);
+          }
+        });
+      }, boardId);
+      UI.closeModal();
+      toast(`Đã nhập Excel: thêm ${added}, cập nhật ${updated} gói thầu`);
+      rerender();
+    };
   }
 
   // ==================== 6E. THANH QUYẾT TOÁN (chuyển từ QLCP · nhóm Nội nghiệp) ====================
