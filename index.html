@@ -2480,6 +2480,8 @@ body.dark .arc-ctr-tbl tfoot td { background: rgba(15, 23, 42, .45); border-top-
 .arc-del-btn:hover { background: var(--crit-l); border-color: #fca5a5; }
 .arc-ctr-row.arc-sel-on td { background: var(--crit-l); }
 .bcsl-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.bcsl-opts .fld { min-width: 0; }
+.bcsl-opts select { width: 100%; max-width: 100%; min-width: 0; }
 .bcsl-file { font-size: 13px; color: var(--ink2); }
 .bcsl-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 .bcsl-stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); min-width: 0; }
@@ -2499,10 +2501,13 @@ body.dark .arc-ctr-tbl tfoot td { background: rgba(15, 23, 42, .45); border-top-
 .bcsl-pick button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
 .bcsl-pick button.on b { color: #fff; }
 .bcsl-pickall { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.8px; margin-bottom: 8px; padding: 7px 10px; border-radius: 9px; background: var(--purple-l); border: 1px solid #ddd6fe; }
+.bcsl-pickall .bcsl-pa-lbl { margin-right: 2px; }
+.bcsl-pickall .bcsl-pa-hint { flex-basis: 100%; font-size: 11.8px; color: var(--ink2); }
+.bcsl-pickall button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
 .bcsl-adj-tag { margin-top: 4px; font-size: 11.6px; font-weight: 700; color: var(--purple-t); }
 body.dark .bcsl-pickall { background: rgba(124, 58, 237, .14); border-color: #5b21b6; }
 body.dark .bcsl-tbl tr.bcsl-warn td { background: rgba(217, 119, 6, .12); }
-@media (max-width: 760px) { .bcsl-opts, .bcsl-stats { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .bcsl-opts, .bcsl-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 #localModeBadge { position: fixed; left: 12px; bottom: 12px; z-index: 150; max-width: min(560px, calc(100vw - 96px)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 12px; border-radius: 10px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.2px; line-height: 1.35; box-shadow: var(--shadow-sm); }
 #localModeBadge button { font: inherit; font-size: 11.6px; padding: 3px 9px; border-radius: 7px; border: 1px solid #f59e0b; background: #fff; color: #92400e; cursor: pointer; }
 #localModeBadge button:hover { background: #fef3c7; }
@@ -11531,7 +11536,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         <label class="fld full"><span>Tên tài liệu <span class="req">*</span></span><input name="title" required value="${esc(v0.title || '')}" placeholder="VD: Phụ lục 02 – Điều chỉnh khối lượng phát sinh"></label>
         <label class="fld"><span>Ngày văn bản</span><input name="doc_date" type="date" value="${esc(String(v0.doc_date || '').slice(0, 10))}"></label>
         <label class="fld"><span>Giá trị (VNĐ)</span><input name="amount" id="adAmtIn" inputmode="numeric" value="${amt0 ? fmtMoney(amt0) : ''}" placeholder="Bỏ trống nếu không có"><div id="adAmtWords" class="vnd-words-live">Bằng chữ: ${esc(numToWords(amt0))}</div></label>
-        <label class="fld"><span>Link hồ sơ <span class="req">*</span></span><input type="text" name="adlnk_${Date.now()}" id="adLinkIn" value="${esc(v0.link || '')}" placeholder="Dán link hồ sơ, VD: https://drive.google.com/…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other"></label>
+        <label class="fld"><span>Link hồ sơ <span class="muted small">(không bắt buộc)</span></span><input type="text" name="adlnk_${Date.now()}" id="adLinkIn" value="${esc(v0.link || '')}" placeholder="Dán link hồ sơ, VD: https://drive.google.com/…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other"></label>
         <div class="fld"><span>File PDF</span>
           <div class="arc-pdf-pick">
             <span id="adPdfName" class="arc-pdf-name"></span>
@@ -11539,7 +11544,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
             <button type="button" class="btn sm danger hidden" id="adPdfDel">Bỏ file</button>
             <input type="file" id="adPdfIn" accept="application/pdf,.pdf" class="hidden">
           </div>
-          <div class="small muted" style="font-weight:500">Nhập Link hồ sơ, thêm File PDF hoặc Ảnh (ít nhất 1). PDF tối đa ${fmtSize(ARC_PDF_MAX)}.</div>
+          <div class="small muted" style="font-weight:500">Link hồ sơ, File PDF và Ảnh đều không bắt buộc. PDF tối đa ${fmtSize(ARC_PDF_MAX)}.</div>
         </div>
         <div class="fld full"><span>Ảnh</span>
           <div class="arc-img-pick" id="adImgList"></div>
@@ -11669,7 +11674,6 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       if (data.scope === 'internal') {
         if (!data.title) return toast('Vui lòng nhập Tên tài liệu', 1);
       } else if (!data.contractor || !data.contract || !data.title) return toast('Vui lòng nhập đủ Nhà thầu, Hợp đồng và Tên tài liệu (Hồ sơ Nhà thầu)', 1);
-      if (!data.link && !pdfNew && !pdfCur && !imgs.length) return toast('Vui lòng nhập Link hồ sơ, thêm File PDF hoặc Ảnh', 1);
       if (data.link && !arcSafeUrl(data.link)) return toast('Link hồ sơ phải là đường link (http://, https:// hoặc www.…)', 1);
       if (data.link) data.link = arcSafeUrl(data.link);
       const subBtn = e.target.querySelector('button[type=submit]');
@@ -11842,7 +11846,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         <td class="d-title"><b>${esc(d.title)}</b>${d.ref_no ? `<div class="ho-sub-txt">Số hiệu: ${esc(d.ref_no)}</div>` : ''}${d.note ? `<div class="ho-sub-txt">${esc(d.note)}</div>` : ''}</td>
         <td class="small d-date" style="white-space:nowrap"><span class="m-lbl">Ngày VB: </span>${esc(fmtD(d.doc_date)) || '—'}</td>
         <td class="num d-amt">${parseNum(d.amount) ? `<b>${fmtMoney(d.amount)}</b>` : '<span class="muted">—</span>'}</td>
-        <td class="d-where"><div class="arc-where">${arcLinkHtml(d)}</div>${d.location ? `<div class="ho-sub-txt">${esc(d.location)}</div>` : ''}</td>
+        <td class="d-where"><div class="arc-where">${arcLinkHtml(d)}</div></td>
         <td class="small d-saved" style="white-space:nowrap"><span class="m-lbl">Lưu kho: </span>${esc(fmtD(d.created_at))}<div class="ho-sub-txt">${esc(anonActor(d.created_by) || '—')}</div></td>
         <td class="c d-act" style="white-space:nowrap">
           ${linked ? `<button type="button" class="btn xs primary" data-ad-rec="${linked.id}" title="Mở Hồ sơ giao nhận liên kết">${esc(linked.doc_no)}</button>` : ''}
@@ -11883,7 +11887,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       return `${narrowed ? `<div class="small muted arc-dfound">Tìm thấy <b>${rows.length}</b> tài liệu</div>` : ''}
         <div class="set-tbl-wrap">
           <table class="data arc-doc-tbl">
-            <thead><tr><th style="width:150px">Phân loại</th><th>Tên tài liệu</th><th>Ngày VB</th><th class="num">Giá trị (VNĐ)</th><th>Link hồ sơ / File PDF · Vị trí</th><th>Lưu kho</th><th class="c" style="width:150px">Thao tác</th></tr></thead>
+            <thead><tr><th style="width:150px">Phân loại</th><th>Tên tài liệu</th><th>Ngày VB</th><th class="num">Giá trị (VNĐ)</th><th>Link hồ sơ / File PDF</th><th>Lưu kho</th><th class="c" style="width:150px">Thao tác</th></tr></thead>
             <tbody>${docRows(rows, true)}</tbody>
             ${ARC_CHIP_SUM.includes(chip) ? `<tfoot><tr class="arc-cat-sum-row"><td colspan="3"><div class="acs-lbl">Tổng ${esc(chip)} <span>(${rows.length} tài liệu)</span></div><div class="acs-words">Bằng chữ: <b>${esc(numToWords(sm))}</b></div></td><td class="num"><div class="acs-val">${fmtMoney(sm)}</div><div class="acs-unit">VNĐ</div></td><td colspan="3"></td></tr></tfoot>` : ''}
           </table>
@@ -12305,7 +12309,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     const pickHtml = (m) => {
       const v = pickOf(m);
       return `<div class="bcsl-pick" role="group" aria-label="Cách nhập khi lệch tổng">
-        <span class="bcsl-pick-lbl">Khi nhập lấy:</span>
+        <span class="bcsl-pick-lbl" title="Áp dụng cho cả HĐ ${esc(m.hd)}">Khi nhập HĐ này lấy:</span>
         <button type="button" class="${v === 'det' ? 'on' : ''}" data-bcsl-pick="det" data-crow="${m.crow}" title="Nhập đúng giá trị từng dòng Hợp đồng / Phụ lục">Theo dòng chi tiết · <b>${fmtMoney(m.det)}</b></button>
         <button type="button" class="${v === 'y' ? 'on' : ''}" data-bcsl-pick="y" data-crow="${m.crow}" title="Thêm 1 dòng Phụ lục điều chỉnh ${fmtMoney(m.y - m.det)} để Tổng HĐ+PL khớp cột Y">Theo cột Y · <b>${fmtMoney(m.y)}</b></button>
       </div>`;
@@ -12331,7 +12335,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       const warns = R ? R.review.filter(x => !x.hold) : [];
       const tabs = [['add', `Tài liệu mới (${diff.add.length})`], ['upd', `Cập nhật (${diff.upd.length})`], ['hold', `Cần xem lại – chưa nhập (${holds.length})`], ['warn', `Lưu ý số liệu (${warns.length})`], ['skip', `Bỏ qua (${R ? R.skipped.length : 0})`], ['ren', `Gộp tên (${R ? R.renames.length : 0})`]];
       const docTbl = (list, isUpd) => `<div class="set-tbl-wrap bcsl-tbl-wrap"><table class="data bcsl-tbl"><thead><tr><th>Dòng</th><th>Nhà thầu</th><th>Số HĐ</th><th>Phân loại</th><th>Tên tài liệu</th><th class="num">Giá trị (VNĐ)</th>${isUpd ? '<th class="num">Giá trị cũ</th>' : ''}<th>Ghi chú / Lưu ý</th></tr></thead><tbody>
-        ${list.slice(0, 600).map(x => { const d = isUpd ? x.d : x; return `<tr class="${d.issue ? 'bcsl-warn' : ''}"><td>${d.xrow}</td><td>${esc(d.contractor)}</td><td>${esc(d.contract)}</td><td>${esc(d.category)}</td><td>${esc(d.title)}</td><td class="num">${fmtMoney(d.amount)}</td>${isUpd ? `<td class="num muted">${fmtMoney(x.old.amount)}</td>` : ''}<td class="small">${esc(d.note)}${d.issue ? `<div class="bcsl-iss">⚠ ${esc(d.issue)}</div>` : ''}${d.mis && d.mainHd ? pickHtml(d.mis) : ''}${d.bcsl_adj ? '<div class="bcsl-adj-tag">↳ Dòng điều chỉnh do chọn "Theo cột Y"</div>' : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted c" style="padding:18px">Không có</td></tr>'}
+        ${list.slice(0, 600).map(x => { const d = isUpd ? x.d : x; return `<tr class="${d.issue ? 'bcsl-warn' : ''}"><td>${d.xrow}</td><td>${esc(d.contractor)}</td><td>${esc(d.contract)}</td><td>${esc(d.category)}</td><td>${esc(d.title)}</td><td class="num">${fmtMoney(d.amount)}</td>${isUpd ? `<td class="num muted">${fmtMoney(x.old.amount)}</td>` : ''}<td class="small">${esc(d.note)}${d.issue ? `<div class="bcsl-iss">⚠ ${esc(d.issue)}</div>` : ''}${d.mis && !d.bcsl_adj ? pickHtml(d.mis) : ''}${d.bcsl_adj ? '<div class="bcsl-adj-tag">↳ Dòng điều chỉnh do chọn "Theo cột Y"</div>' : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted c" style="padding:18px">Không có</td></tr>'}
         ${list.length > 600 ? `<tr><td colspan="8" class="muted c">… và ${list.length - 600} dòng khác</td></tr>` : ''}</tbody></table></div>`;
       const simpleTbl = (heads, rows) => `<div class="set-tbl-wrap bcsl-tbl-wrap"><table class="data bcsl-tbl"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="muted c" style="padding:18px">Không có</td></tr>`}</tbody></table></div>`;
       let body = '';
@@ -12340,9 +12344,6 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         else if (st.tab === 'upd') body = docTbl(diff.upd, true);
         else if (st.tab === 'hold') body = simpleTbl(['Dòng', 'Nhà thầu (gốc)', 'Số HĐ', 'Nội dung HĐ', 'Lý do'], holds.map(x => [x.r, x.ctr, x.hd, x.content, x.issue]));
         else if (st.tab === 'warn') body = `
-          ${misList.length ? `<div class="bcsl-pickall"><b>${misList.length}</b> HĐ lệch Tổng HĐ+PL (${nDet} theo dòng chi tiết · ${nY} theo cột Y) · Áp dụng cho tất cả:
-            <button type="button" class="btn xs" data-bcsl-pickall="det">Theo dòng chi tiết</button>
-            <button type="button" class="btn xs" data-bcsl-pickall="y">Theo cột Y</button></div>` : ''}
           <div class="set-tbl-wrap bcsl-tbl-wrap"><table class="data bcsl-tbl"><thead><tr><th>Dòng</th><th>Nhà thầu</th><th>Số HĐ</th><th>Nội dung HĐ</th><th>Lưu ý (vẫn nhập)</th><th style="min-width:300px">Lựa chọn khi nhập</th></tr></thead><tbody>
           ${warns.length ? warns.map(x => `<tr><td>${x.r}</td><td>${esc(x.ctr)}</td><td>${esc(x.hd)}</td><td>${esc(x.content)}</td><td>${esc(x.issue)}</td><td>${x.mis ? pickHtml(x.mis) : '<span class="muted small">Không cần chọn</span>'}</td></tr>`).join('') : '<tr><td colspan="6" class="muted c" style="padding:18px">Không có</td></tr>'}
           </tbody></table></div>`;
@@ -12366,7 +12367,13 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
             <div class="bcsl-stat"><span>HĐ + Phụ lục (VNĐ)</span><b>${fmtMoney(sumHd)}</b></div>
             <div class="bcsl-stat"><span>Thanh Quyết toán (VNĐ) · cột ${st.ttCol}</span><b>${fmtMoney(sumTt)}</b></div>
           </div>
-          <div class="bcsl-diff">So với Kho hiện tại của <b>${esc(boardName(st.board))}</b>: <span class="pill ok">${diff.add.length} mới</span> <span class="pill info">${diff.upd.length} cập nhật</span> <span class="pill">${diff.same.length} không đổi</span> ${diff.del.length ? `<span class="pill crit">${diff.del.length} dòng điều chỉnh cũ sẽ gỡ</span>` : ''} ${misList.length ? `<span class="pill purple" title="Chọn ở tab Lưu ý số liệu hoặc ngay tại dòng Hợp đồng">${misList.length} HĐ lệch tổng: ${nDet} chi tiết · ${nY} cột Y</span>` : ''} ${holds.length ? `<span class="pill warn">${holds.length} HĐ cần xem lại – không nhập</span>` : ''}</div>
+          <div class="bcsl-diff">So với Kho hiện tại của <b>${esc(boardName(st.board))}</b>: <span class="pill ok">${diff.add.length} mới</span> <span class="pill info">${diff.upd.length} cập nhật</span> <span class="pill">${diff.same.length} không đổi</span> ${diff.del.length ? `<span class="pill crit">${diff.del.length} dòng điều chỉnh cũ sẽ gỡ</span>` : ''} ${misList.length ? `<span class="pill purple" title="Chọn cho tất cả ở thanh bên dưới, hoặc riêng từng HĐ tại dòng Hợp đồng">${misList.length} HĐ lệch tổng: ${nDet} chi tiết · ${nY} cột Y</span>` : ''} ${holds.length ? `<span class="pill warn">${holds.length} HĐ cần xem lại – không nhập</span>` : ''}</div>
+          ${misList.length ? `<div class="bcsl-pickall" role="group" aria-label="Chọn cách nhập cho tất cả HĐ lệch tổng">
+            <span class="bcsl-pa-lbl">⚠ <b>${misList.length}</b> HĐ có cảnh báo lệch Tổng HĐ+PL (cột Y) · Chọn cho tất cả:</span>
+            <button type="button" class="btn xs ${nDet === misList.length ? 'on' : ''}" data-bcsl-pickall="det" aria-pressed="${nDet === misList.length}">Tất cả theo dòng chi tiết</button>
+            <button type="button" class="btn xs ${nY === misList.length ? 'on' : ''}" data-bcsl-pickall="y" aria-pressed="${nY === misList.length}">Tất cả theo cột Y</button>
+            <span class="bcsl-pa-hint">Đang chọn: ${nDet} theo dòng chi tiết · ${nY} theo cột Y. Có thể đổi riêng từng mục cảnh báo ngay tại dòng đó hoặc ở tab Lưu ý số liệu.</span>
+          </div>` : ''}
           <div class="bcsl-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="arc-chip ${st.tab === k ? 'on' : ''}" data-bcsl-tab="${k}">${esc(l)}</button>`).join('')}</div>
           ${body}`}
           <div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
