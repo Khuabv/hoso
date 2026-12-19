@@ -2502,6 +2502,10 @@ body.dark .bcsl-tbl tr.bcsl-warn td { background: rgba(217, 119, 6, .12); }
 #localModeBadge button:hover { background: #fef3c7; }
 body.dark #localModeBadge { background: #422006; border-color: #92400e; color: #fde68a; }
 body.dark #localModeBadge button { background: transparent; color: #fde68a; }
+#srvWarn { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 160; width: min(640px, calc(100vw - 24px)); display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-size: 12.5px; line-height: 1.45; box-shadow: var(--shadow-md); }
+#srvWarn span { flex: 1; min-width: 0; }
+#srvWarn button { flex: 0 0 auto; border: 0; background: none; color: inherit; font-size: 14px; cursor: pointer; padding: 0 2px; }
+body.dark #srvWarn { background: #450a0a; border-color: #7f1d1d; color: #fecaca; }
 .arc-bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; padding: 8px 12px; border: 1px solid #fca5a5; background: var(--crit-l); border-radius: 10px; font-size: 13px; color: var(--crit-t); }
 body.dark .arc-bulk-bar { background: rgba(220, 38, 38, .12); border-color: #7f1d1d; }
 body.dark .arc-ctr-row.arc-sel-on td { background: rgba(220, 38, 38, .10); }
@@ -4884,11 +4888,15 @@ th { font-weight: 600; }
     if (!Array.isArray(DB.chats.msgs)) DB.chats.msgs = [];
     if (!DB.chats.reads || typeof DB.chats.reads !== 'object') DB.chats.reads = {};
     if (!Array.isArray(DB.chats.groups)) DB.chats.groups = [];
-    ['users', 'contractors', 'records', 'boards', 'archives', 'audit', 'packages', 'settlements'].forEach((k) => { if (!Array.isArray(DB[k])) DB[k] = []; });
+    ['users', 'contractors', 'records', 'boards', 'archives', 'audit', 'packages', 'settlements', 'gencons'].forEach((k) => { if (!Array.isArray(DB[k])) DB[k] = []; });
+    // Mã tự tăng phải lớn hơn mọi mã đang có (tránh trùng mã → sửa/xóa nhầm, mất bản ghi)
+    let maxId = 0;
+    Object.keys(DB).forEach((k) => { if (Array.isArray(DB[k])) DB[k].forEach((x) => { const n = x && Number(x.id); if (Number.isFinite(n) && n > maxId && n < 1e12) maxId = n; }); });
+    if (!Number.isFinite(Number(DB.nextId)) || Number(DB.nextId) <= maxId) DB.nextId = Math.max(900, maxId + 1);
   }
   async function loadServerDB() {
     const r = await API.get('/api/db');
-    if (r && r.db) { DB = r.db; normClientDB(); lastServerUpdatedAt = r.updated_at || ''; serverReady = true; return true; }
+    if (r && r.db) { adoptServerDB(r.db); lastServerUpdatedAt = r.updated_at || ''; serverReady = true; unsynced = false; return true; }
     return false;
   }
   async function serverLogout() { try { await API.post('/api/logout', {}); } catch (_) {} }
@@ -6379,6 +6387,60 @@ th { font-weight: 600; }
   let isSavingServer = false;
   let pendingServerSave = false;
   let syncInFlight = false;
+  // Chống mất dữ liệu khi lưu lên máy chủ
+  let dbRev = 0;            // tăng mỗi lần có thay đổi
+  let unsynced = false;     // còn thay đổi chưa lưu được lên máy chủ
+  let retryTimer = null, retryDelay = 0;
+  // Các mục mới (Đấu thầu, Thanh quyết toán, Tổng thầu): máy chủ cũ có thể chưa lưu → giữ bản trên trình duyệt
+  const EXT_KEYS = ['packages', 'settlements', 'gencons'];
+  const EXT_LABEL = { packages: 'Đấu thầu', settlements: 'Thanh quyết toán', gencons: 'Tổng thầu' };
+  const EXT_BAK = 'QLCP_HANDOVER_BETA_03_EXT';
+  let extMissing = new Set();
+  function readExtBackup() { try { return JSON.parse(localStorage.getItem(EXT_BAK) || 'null') || {}; } catch (_) { return {}; } }
+  function writeExtBackup() {
+    if (!DB) return;
+    try { const o = { at: new Date().toISOString() }; EXT_KEYS.forEach(k => { o[k] = DB[k] || []; }); localStorage.setItem(EXT_BAK, JSON.stringify(o)); } catch (_) { /* bộ nhớ đầy */ }
+  }
+  // Dấu phiên bản (_v, _by) máy chủ gắn cho từng mục: giữ lại nếu mục bị dựng lại trên máy (để máy chủ biết đang sửa trên bản nào)
+  const VER_COLLS = ['records', 'archives', 'packages', 'settlements', 'gencons', 'users', 'contractors'];
+  let verMeta = new Map();
+  function rememberVersions() {
+    verMeta = new Map();
+    VER_COLLS.forEach(k => (DB[k] || []).forEach(x => { if (x && x.id != null && x._v != null) verMeta.set(k + ':' + x.id, { _v: x._v, _by: x._by }); }));
+  }
+  function fillVersions() {
+    VER_COLLS.forEach(k => (DB[k] || []).forEach(x => {
+      if (!x || x.id == null || x._v != null) return;
+      const m = verMeta.get(k + ':' + x.id);
+      if (m) { x._v = m._v; x._by = m._by; }
+    }));
+  }
+  function adoptServerDB(nd) {
+    const prev = DB;
+    const hadServer = serverReady;
+    DB = nd;
+    const miss = [];
+    EXT_KEYS.forEach(k => {
+      if (Array.isArray(DB[k])) return;
+      miss.push(k);
+      let keep = hadServer && prev && Array.isArray(prev[k]) ? prev[k] : null;
+      if (!keep) { const b = readExtBackup(); if (Array.isArray(b[k])) keep = b[k]; }
+      DB[k] = keep ? keep : [];
+    });
+    normClientDB();
+    rememberVersions();
+    if (miss.length) { miss.forEach(k => extMissing.add(k)); showSrvWarn(); }
+  }
+  function showSrvWarn(saveErr) {
+    let el = document.getElementById('srvWarn');
+    const parts = [];
+    if (saveErr) parts.push(`<b>Chưa lưu được lên máy chủ:</b> ${esc(saveErr)} – thay đổi vẫn được giữ trên máy này, ứng dụng sẽ tự thử lưu lại.`);
+    if (extMissing.size) parts.push(`<b>Máy chủ chưa lưu mục ${esc([...extMissing].map(k => EXT_LABEL[k]).join(', '))}.</b> Tạm thời dữ liệu các mục này được giữ trên trình duyệt này – cần cập nhật máy chủ để lưu chung.`);
+    if (!parts.length) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'srvWarn'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+    el.innerHTML = `<span>⚠ ${parts.join('<br>')}</span><button type="button" aria-label="Ẩn thông báo">✕</button>`;
+    el.querySelector('button').onclick = () => el.remove();
+  }
 
   async function fetchWithTimeout(url, opts, ms = 15000) {
     const ctrl = new AbortController();
@@ -6397,17 +6459,37 @@ th { font-weight: 600; }
       return;
     }
     isSavingServer = true;
+    clearTimeout(retryTimer); retryTimer = null;
     try {
+      let rev;
       do {
         pendingServerSave = false;
+        rev = dbRev;
+        fillVersions();
         // Máy chủ tự kiểm quyền rồi trả về bản dữ liệu đã lọc theo người này
         const json = await API.post('/api/save', { db: DB });
-        if (json && json.db && !isUserEditingUI()) { DB = json.db; normClientDB(); }
+        if (json && Number(json.conflicts) > 0) {
+          toast(`${json.conflicts} mục vừa được người khác cập nhật trước – đã giữ bản mới nhất, vui lòng kiểm tra lại`, 1);
+          setTimeout(() => syncFromServer(false), 1500);
+        }
+        // Chỉ nhận bản máy chủ trả về khi KHÔNG có thay đổi mới trong lúc chờ (nếu không sẽ ghi đè mất thay đổi vừa nhập)
+        if (json && json.db && rev === dbRev && !pendingServerSave && !isUserEditingUI()) adoptServerDB(json.db);
         if (json && json.updated_at) lastServerUpdatedAt = json.updated_at;
-      } while (pendingServerSave);
+      } while (pendingServerSave || rev !== dbRev);
+      unsynced = false;
+      retryDelay = 0;
+      if (document.getElementById('srvWarn')) showSrvWarn();
     } catch (err) {
       if (err && err.status === 401) { resetSession(); showLogin(); }
-      else { console.error('Không lưu được lên máy chủ:', err); toast('Không lưu được lên máy chủ: ' + (err && err.message ? err.message : 'lỗi kết nối'), 1); }
+      else {
+        console.error('Không lưu được lên máy chủ:', err);
+        const msg = err && err.status === 413
+          ? 'dữ liệu vượt giới hạn dung lượng máy chủ cho phép (HTTP 413), cần tăng giới hạn nhận dữ liệu của máy chủ'
+          : (err && err.name === 'AbortError' ? 'hết thời gian chờ' : (err && err.message ? err.message : 'lỗi kết nối'));
+        showSrvWarn(msg);
+        retryDelay = Math.min(60000, retryDelay ? retryDelay * 2 : 5000);
+        retryTimer = setTimeout(() => { retryTimer = null; if (unsynced) pushDBToServer(); }, retryDelay);
+      }
     } finally {
       isSavingServer = false;
     }
@@ -6427,12 +6509,15 @@ th { font-weight: 600; }
     if (!USE_SERVER || syncInFlight) return;
     if (!isInitial && (isSavingServer || saveTimer)) return;
     if (!isInitial && !currentUser()) return; // chưa đăng nhập thì không đồng bộ
+    // Còn thay đổi chưa lưu được → lưu lên trước, KHÔNG tải bản máy chủ đè lên
+    if (!isInitial && unsynced) { pushDBToServer(); return; }
     syncInFlight = true;
     try {
+      const rev = dbRev;
       const json = await API.get('/api/db');
       serverReady = true;
-      if (json && json.db && !isUserEditingUI()) {
-        DB = json.db; normClientDB();
+      if (json && json.db && !isUserEditingUI() && rev === dbRev && !saveTimer && !isSavingServer && !unsynced) {
+        adoptServerDB(json.db);
         lastServerUpdatedAt = json.updated_at || '';
         if (!isInitial && currentUser()) {
           checkIncoming(false);
@@ -6457,6 +6542,7 @@ th { font-weight: 600; }
   }
 
   function saveDB() {
+    if (USE_SERVER) { dbRev++; unsynced = true; writeExtBackup(); }
     try {
       localStorage.setItem(DB_KEY, JSON.stringify(DB));
     } catch (err) {
@@ -6475,6 +6561,11 @@ th { font-weight: 600; }
   }
 
   if (USE_SERVER) {
+    // Đóng/tải lại trang khi còn thay đổi chưa lưu lên máy chủ → hỏi lại
+    window.addEventListener('beforeunload', (e) => {
+      if (serverReady && (unsynced || saveTimer || isSavingServer)) { e.preventDefault(); e.returnValue = ''; }
+    });
+    window.addEventListener('online', () => { if (unsynced) pushDBToServer(); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && serverReady) syncFromServer(false);
     });

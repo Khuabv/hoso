@@ -119,8 +119,30 @@ async function loadDB() {
   if (!Array.isArray(db.chats.msgs)) db.chats.msgs = [];
   if (!db.chats.reads || typeof db.chats.reads !== 'object') db.chats.reads = {};
   if (!Array.isArray(db.chats.groups)) db.chats.groups = [];
-  ['users', 'contractors', 'records', 'boards', 'archives', 'audit'].forEach((k) => { if (!Array.isArray(db[k])) db[k] = []; });
+  // packages = Đấu thầu, settlements = Thanh quyết toán, gencons = Tổng thầu (thêm ở bản 0.8.10)
+  ['users', 'contractors', 'records', 'boards', 'archives', 'audit', 'packages', 'settlements', 'gencons'].forEach((k) => { if (!Array.isArray(db[k])) db[k] = []; });
+  if (!Number.isFinite(Number(db.seq))) db.seq = 0;
   return db;
+}
+
+// Khóa ghi: các lệnh ghi chạy lần lượt (2 người lưu cùng lúc không đè mất dữ liệu của nhau)
+let lockChain = Promise.resolve();
+function withLock(fn) { const run = lockChain.then(fn, fn); lockChain = run.catch(() => {}); return run; }
+
+// Cấp mã (id) theo khối riêng cho từng lần tải → 2 người tạo mục mới cùng lúc không bị trùng mã
+const ID_KEY = DB_KEY + ':next_id';
+const ID_BLOCK = 100000;
+function maxIdOf(db) {
+  let m = 0;
+  Object.keys(db).forEach((k) => { if (Array.isArray(db[k])) db[k].forEach((x) => { const n = x && Number(x.id); if (Number.isFinite(n) && n > m && n < 1e14) m = n; }); });
+  return m;
+}
+async function reserveIds(db, n) { // gọi bên trong withLock
+  const row = await store.getKV(ID_KEY);
+  const cur = row ? Number(row.value) || 0 : 0;
+  const start = Math.max(cur, Number(db.nextId) || 0, maxIdOf(db) + 1, 1000);
+  await store.setKV(ID_KEY, String(start + n));
+  return start;
 }
 async function saveDB(db) { return store.setKV(DB_KEY, JSON.stringify(db)); }
 
@@ -191,6 +213,9 @@ function filterDB(db, actor) {
     out.records = db.records.filter((r) => Number(r.board_id) === bid);
     out.archives = (db.archives || []).filter((d) => Number(d.board_id) === bid);
     out.audit = (db.audit || []).filter((l) => Number(l.board_id) === bid && !l.hidden);
+    out.packages = (db.packages || []).filter((x) => Number(x.board_id) === bid);
+    out.settlements = (db.settlements || []).filter((x) => Number(x.board_id) === bid);
+    out.gencons = (db.gencons || []).filter((x) => Number(x.board_id) === bid);
     out.chats = scopeChats(db, actor, false);
     return out;
   }
@@ -205,6 +230,7 @@ function filterDB(db, actor) {
   out.records = db.records.filter((r) => r.contractor === company && Number(r.board_id) === bid && r.scope !== 'internal');
   out.archives = (db.archives || []).filter((d) => d.contractor === company && Number(d.board_id) === bid && d.scope !== 'internal');
   out.audit = [];
+  out.packages = []; out.settlements = []; out.gencons = [];
   out.chats = scopeChats(db, actor, false);
   return out;
 }
@@ -220,7 +246,70 @@ function canWriteRecord(r, actor, isAdmin, company) {
   return r.contractor === company && Number(r.board_id) === Number(actor.boardId); // nhà thầu
 }
 
-async function mergeDB(full, sub, actor) {
+// So sánh nội dung 2 mục (bỏ qua thứ tự khóa, dấu phiên bản và các khóa trong "ignore")
+function sameItem(a, b, ignore) {
+  const ig = new Set(['_v', '_by', ...(ignore || [])]);
+  const norm = (o, top) => {
+    if (Array.isArray(o)) return o.map((x) => norm(x, false));
+    if (o && typeof o === 'object') { const r = {}; Object.keys(o).sort().forEach((k) => { if (!(top && ig.has(k))) r[k] = norm(o[k], false); }); return r; }
+    return o;
+  };
+  return JSON.stringify(norm(a, true)) === JSON.stringify(norm(b, true));
+}
+
+/*
+ * Gộp 1 danh sách theo phiên bản – chống mất dữ liệu khi nhiều người cùng làm:
+ *  - Mỗi mục được ghi có _v (số lần lưu) và _by (người ghi cuối). ctx.base = phiên bản dữ liệu client đang có.
+ *  - Mục vắng trong bản client: chỉ xóa nếu client ĐÃ thấy mục đó (_v <= base) hoặc chính người này ghi cuối;
+ *    mục người khác vừa thêm/sửa sau khi client tải → GIỮ (bản cũ xóa nhầm).
+ *  - Mục bị sửa: nhận nếu client sửa trên bản mới nhất (hoặc chính người này ghi cuối);
+ *    client đang cầm bản cũ hơn → giữ bản mới của người khác, báo "xung đột" để client tải lại.
+ *  - Mục mới trùng mã với mục của người khác → cấp mã mới, không đè.
+ */
+async function mergeList(fullArr, subArr, ctx, o) {
+  const subById = new Map((subArr || []).filter((x) => x && x.id != null).map((x) => [String(x.id), x]));
+  const keep = [];
+  const news = [];
+  const stamp = (m) => { m._v = ctx.seq; m._by = ctx.me; return m; };
+  for (const f of (fullArr || [])) {
+    const id = String(f && f.id);
+    const sItem = subById.get(id);
+    if (!o.canWrite(f)) {
+      keep.push(f);
+      if (sItem) { subById.delete(id); if (sItem._v == null && !sameItem(sItem, f, o.ignore)) news.push(sItem); }
+      continue;
+    }
+    subById.delete(id);
+    const fv = Number(f._v) || 0;
+    const mine = f._by === ctx.me;
+    if (!sItem) {
+      if (fv <= ctx.base || mine) continue; // người này xóa (trong quyền)
+      keep.push(f);                        // mục người khác vừa thêm/sửa → giữ
+      continue;
+    }
+    if (sItem._v == null && f._v != null && sItem.created_at && f.created_at && sItem.created_at !== f.created_at) {
+      keep.push(f); news.push(sItem); continue; // trùng mã với mục khác → thêm như mục mới
+    }
+    if (sameItem(sItem, f, o.ignore)) { keep.push(f); continue; }
+    if ((Number(sItem._v) || 0) >= fv || mine) {
+      const m = await o.onUpdate(sItem, f);
+      keep.push(m ? stamp(m) : f);
+    } else {
+      keep.push(f); ctx.conflicts++;
+    }
+  }
+  const used = new Set(keep.map((x) => String(x && x.id)));
+  for (const sItem of [...subById.values(), ...news]) {
+    const cand = await o.onNew(sItem);
+    if (!cand || !o.canWrite(cand)) continue;
+    if (cand.id == null || used.has(String(cand.id))) cand.id = ctx.newId();
+    used.add(String(cand.id));
+    keep.push(stamp(cand));
+  }
+  return keep;
+}
+
+async function mergeDB(full, sub, actor, ctx) {
   const out = clone(full);
   if (!sub || typeof sub !== 'object') return out;
   const isAdmin = actor.type === 'staff' && actor.role === 'admin';
@@ -230,76 +319,69 @@ async function mergeDB(full, sub, actor) {
   const canManageUsers = actor.type === 'staff' && ['admin', 'admin_sub', 'admin_office'].includes(actor.role);
   const canManageCtr = actor.type === 'staff' && ['admin', 'admin_sub', 'admin_office'].includes(actor.role);
   const nextId = () => Math.max(Number(full.nextId) || 1000, Number(sub.nextId) || 0, Number(out.nextId) || 0);
+  ctx.base = Number(sub.seq) || 0;
+  ctx.seq = (Number(full.seq) || 0) + 1;
+  ctx.me = actorKey(actor);
+  ctx.conflicts = 0;
+  out.seq = ctx.seq;
 
   // ---- 4.1 RECORDS ----
   if (Array.isArray(sub.records)) {
-    const subById = new Map(sub.records.filter((r) => r && r.id != null).map((r) => [String(r.id), r]));
-    const keep = [];
-    for (const r of full.records) {
-      if (canWriteRecord(r, actor, isAdmin, company)) {
-        const s = subById.get(String(r.id));
-        if (s) {
-          const merged = clone(s);
-          // Khóa các trường phạm vi để không thể "đẩy" hồ sơ sang Ban/công ty khác
-          merged.board_id = r.board_id;
-          if (actor.type === 'contractor') { merged.contractor = company; if (merged.scope === 'internal') merged.scope = r.scope || 'ctr'; }
-          keep.push(merged);
-          subById.delete(String(r.id));
-        }
-        // không có trong submission => người này xóa (được phép trong phạm vi)
-      } else {
-        keep.push(r); // ngoài quyền: giữ nguyên bản thật
+    out.records = await mergeList(full.records, sub.records, ctx, {
+      canWrite: (r) => canWriteRecord(r, actor, isAdmin, company),
+      onUpdate: (s, r) => {
+        const merged = clone(s);
+        // Khóa các trường phạm vi để không thể "đẩy" hồ sơ sang Ban/công ty khác
+        merged.board_id = r.board_id;
+        if (actor.type === 'contractor') { merged.contractor = company; if (merged.scope === 'internal') merged.scope = r.scope || 'ctr'; }
+        return merged;
+      },
+      onNew: (s) => {
+        const cand = clone(s);
+        if (actor.type === 'staff') cand.board_id = bid;
+        if (actor.type === 'contractor') { cand.board_id = bid; cand.contractor = company; if (cand.scope === 'internal') cand.scope = 'ctr'; }
+        return cand;
       }
-    }
-    // Hồ sơ mới
-    for (const s of subById.values()) {
-      const cand = clone(s);
-      if (actor.type === 'staff') cand.board_id = bid;
-      if (actor.type === 'contractor') { cand.board_id = bid; cand.contractor = company; if (cand.scope === 'internal') cand.scope = 'ctr'; }
-      if (canWriteRecord(cand, actor, isAdmin, company)) keep.push(cand);
-    }
-    out.records = keep;
+    });
   }
 
   // ---- 4.1b KHO LƯU TRỮ (chỉ admin & nhân sự trong Ban được ghi; nhà thầu không) ----
-  const canWriteArc = (d) => d && (isAdmin || (actor.type === 'staff' && Number(d.board_id) === bid));
+  const canWriteBoardItem = (d) => !!d && (isAdmin || (actor.type === 'staff' && Number(d.board_id) === bid));
+  const boardItemOpts = {
+    canWrite: canWriteBoardItem,
+    onUpdate: (s, d) => { const m = clone(s); if (!isAdmin) m.board_id = d.board_id; return m; },
+    onNew: (s) => { const m = clone(s); if (!isAdmin) m.board_id = bid; return m; }
+  };
   if (Array.isArray(sub.archives) && actor.type === 'staff') {
-    const subById = new Map(sub.archives.filter((d) => d && d.id != null).map((d) => [String(d.id), d]));
-    const keep = [];
-    for (const d of (full.archives || [])) {
-      if (canWriteArc(d)) { const s = subById.get(String(d.id)); if (s) { const m = clone(s); m.board_id = isAdmin ? m.board_id : d.board_id; keep.push(m); subById.delete(String(d.id)); } }
-      else keep.push(d);
+    out.archives = await mergeList(full.archives || [], sub.archives, ctx, boardItemOpts);
+  }
+
+  // ---- 4.1c ĐẤU THẦU / THANH QUYẾT TOÁN / TỔNG THẦU (nhân sự trong Ban; nhà thầu không ghi) ----
+  if (actor.type === 'staff') {
+    for (const k of ['packages', 'settlements', 'gencons']) {
+      if (Array.isArray(sub[k])) out[k] = await mergeList(full[k] || [], sub[k], ctx, boardItemOpts);
     }
-    for (const s of subById.values()) { const m = clone(s); if (!isAdmin) m.board_id = bid; if (canWriteArc(m)) keep.push(m); }
-    out.archives = keep;
   }
 
   // ---- 4.2 USERS (mật khẩu luôn giữ từ bản thật trừ khi đổi qua /api/change-password) ----
-  const fullUserById = new Map(full.users.map((u) => [String(u.id), u]));
   if (canManageUsers && Array.isArray(sub.users)) {
-    const inScope = (u) => isAdmin || Number(u.board_id) === bid;
-    const subById = new Map(sub.users.filter((u) => u && u.id != null).map((u) => [String(u.id), u]));
-    const keep = [];
-    for (const u of full.users) {
-      if (inScope(u) && !(u.role === 'admin' && !isAdmin)) {
-        const s = subById.get(String(u.id));
-        if (s) {
-          const m = clone(s);
-          if (!isAdmin) { m.role = u.role; m.board_id = u.board_id; if (m.role === 'admin') m.role = u.role; }
-          m.password = u.password; // giữ hash cũ
-          keep.push(m); subById.delete(String(u.id));
-        }
-        // vắng mặt => xóa (trong quyền)
-      } else keep.push(u);
-    }
-    for (const s of subById.values()) {
-      const m = clone(s);
-      if (!isAdmin) { m.board_id = bid; if (m.role === 'admin') m.role = 'admin_office'; }
-      m.id = m.id || nextId(); out.nextId = Math.max(nextId(), Number(m.id) + 1);
-      m.password = (s.password && !isHashed(s.password)) ? await bcrypt.hash(String(s.password), 10) : (s.password || await bcrypt.hash('123456', 10));
-      keep.push(m);
-    }
-    out.users = keep;
+    const inScope = (u) => !!u && (isAdmin || Number(u.board_id) === bid);
+    out.users = await mergeList(full.users, sub.users, ctx, {
+      ignore: ['password'],
+      canWrite: (u) => inScope(u) && !(u.role === 'admin' && !isAdmin),
+      onUpdate: (s, u) => {
+        const m = clone(s);
+        if (!isAdmin) { m.role = u.role; m.board_id = u.board_id; }
+        m.password = u.password; // giữ hash cũ
+        return m;
+      },
+      onNew: async (s) => {
+        const m = clone(s);
+        if (!isAdmin) { m.board_id = bid; if (m.role === 'admin') m.role = 'admin_office'; }
+        m.password = (s.password && !isHashed(s.password)) ? await bcrypt.hash(String(s.password), 10) : (s.password || await bcrypt.hash('123456', 10));
+        return m;
+      }
+    });
   } else if (Array.isArray(sub.users)) {
     // Không có quyền quản trị: chỉ cho tự sửa thông tin của chính mình (không đổi vai/Ban/mật khẩu)
     out.users = full.users.map((u) => {
@@ -312,24 +394,18 @@ async function mergeDB(full, sub, actor) {
   }
 
   // ---- 4.3 CONTRACTORS ----
-  const fullCtrById = new Map(full.contractors.map((c) => [String(c.id), c]));
   if (canManageCtr && Array.isArray(sub.contractors)) {
-    const inScope = (c) => isAdmin || Number(c.board_id) === bid;
-    const subById = new Map(sub.contractors.filter((c) => c && c.id != null).map((c) => [String(c.id), c]));
-    const keep = [];
-    for (const c of full.contractors) {
-      if (inScope(c)) {
-        const s = subById.get(String(c.id));
-        if (s) { const m = clone(s); if (!isAdmin) m.board_id = c.board_id; m.password = c.password; keep.push(m); subById.delete(String(c.id)); }
-      } else keep.push(c);
-    }
-    for (const s of subById.values()) {
-      const m = clone(s); if (!isAdmin) m.board_id = bid;
-      m.id = m.id || nextId(); out.nextId = Math.max(nextId(), Number(m.id) + 1);
-      m.password = (s.password && !isHashed(s.password)) ? await bcrypt.hash(String(s.password), 10) : (s.password || await bcrypt.hash('123456', 10));
-      keep.push(m);
-    }
-    out.contractors = keep;
+    const inScope = (c) => !!c && (isAdmin || Number(c.board_id) === bid);
+    out.contractors = await mergeList(full.contractors, sub.contractors, ctx, {
+      ignore: ['password'],
+      canWrite: inScope,
+      onUpdate: (s, c) => { const m = clone(s); if (!isAdmin) m.board_id = c.board_id; m.password = c.password; return m; },
+      onNew: async (s) => {
+        const m = clone(s); if (!isAdmin) m.board_id = bid;
+        m.password = (s.password && !isHashed(s.password)) ? await bcrypt.hash(String(s.password), 10) : (s.password || await bcrypt.hash('123456', 10));
+        return m;
+      }
+    });
   } else if (actor.type === 'contractor' && Array.isArray(sub.contractors)) {
     // Nhà thầu chỉ sửa được công ty mình (hồ sơ người đăng ký), giữ mật khẩu/username/status
     out.contractors = full.contractors.map((c) => {
@@ -367,16 +443,16 @@ async function mergeDB(full, sub, actor) {
     const fullIds = new Set((full.audit || []).map((l) => String(l.id)));
     out.audit = clone(full.audit || []);
     for (const l of sub.audit) {
-      if (l && l.id != null && !fullIds.has(String(l.id)) && (isAdmin || Number(l.board_id) === bid)) out.audit.push(l);
+      if (l && l.id != null && !fullIds.has(String(l.id)) && (isAdmin || Number(l.board_id) === bid)) { out.audit.push(l); fullIds.add(String(l.id)); }
     }
     // admin có thể xóa sạch nhật ký
     if (isAdmin && sub.audit.length === 0) out.audit = [];
   }
 
-  // ---- 4.6 CẤU HÌNH BAN / CƠ CẤU: chỉ admin & admin_sub ----
+  // ---- 4.6 CẤU HÌNH BAN / CƠ CẤU / QUY TRÌNH: admin (mọi Ban); admin_sub & Bộ phận Hành chính (Ban của mình) ----
   if (Array.isArray(sub.boards)) {
     if (isAdmin) out.boards = sub.boards;
-    else if (actor.type === 'staff' && actor.role === 'admin_sub') {
+    else if (actor.type === 'staff' && ['admin_sub', 'admin_office'].includes(actor.role)) {
       out.boards = full.boards.map((b) => { const s = sub.boards.find((x) => Number(x.id) === Number(b.id)); return (s && Number(b.id) === bid) ? s : b; });
     }
   }
@@ -460,9 +536,14 @@ app.get('/api/db', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const actor = await getActor(req);
     if (!actor) return res.status(401).json({ error: 'auth' });
-    const db = await loadDB();
-    const row = await store.getKV(DB_KEY);
-    res.json({ db: filterDB(db, actor), updated_at: row ? row.updated_at : null });
+    const out = await withLock(async () => {
+      const db = await loadDB();
+      const row = await store.getKV(DB_KEY);
+      const f = filterDB(db, actor);
+      f.nextId = await reserveIds(db, ID_BLOCK);
+      return { db: f, updated_at: row ? row.updated_at : null };
+    });
+    res.json(out);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -471,11 +552,19 @@ app.post('/api/save', jsonBody, async (req, res) => {
   try {
     const actor = await getActor(req);
     if (!actor) return res.status(401).json({ error: 'auth' });
-    const full = await loadDB();
-    const merged = await mergeDB(full, req.body && req.body.db, actor);
-    await hashPlainPasswords(merged);
-    const updated_at = await saveDB(merged);
-    res.json({ ok: true, db: filterDB(merged, actor), updated_at });
+    const out = await withLock(async () => {
+      const full = await loadDB();
+      const idStart = await reserveIds(full, 1000);
+      let k = 0;
+      const ctx = { newId: () => idStart + (k++) };
+      const merged = await mergeDB(full, req.body && req.body.db, actor, ctx);
+      await hashPlainPasswords(merged);
+      const updated_at = await saveDB(merged);
+      const f = filterDB(merged, actor);
+      f.nextId = await reserveIds(merged, ID_BLOCK);
+      return { ok: true, db: f, updated_at, conflicts: ctx.conflicts || 0 };
+    });
+    res.json(out);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -486,15 +575,18 @@ app.post('/api/change-password', jsonBody, async (req, res) => {
     if (!actor) return res.status(401).json({ error: 'auth' });
     const { oldp, newp } = req.body || {};
     if (!newp || String(newp).length < 6) return res.status(400).json({ error: 'weak', message: 'Mật khẩu mới tối thiểu 6 ký tự.' });
-    const db = await loadDB();
-    const acc = actor.type === 'contractor'
-      ? db.contractors.find((c) => Number(c.id) === Number(actor.contractorId))
-      : db.users.find((u) => Number(u.id) === Number(actor.userId));
-    if (!acc) return res.status(404).json({ error: 'notfound' });
-    if (!(await bcrypt.compare(String(oldp || ''), String(acc.password || '')))) return res.status(400).json({ error: 'oldwrong', message: 'Mật khẩu hiện tại không đúng.' });
-    acc.password = await bcrypt.hash(String(newp), 10);
-    await saveDB(db);
-    res.json({ ok: true });
+    const r = await withLock(async () => {
+      const db = await loadDB();
+      const acc = actor.type === 'contractor'
+        ? db.contractors.find((c) => Number(c.id) === Number(actor.contractorId))
+        : db.users.find((u) => Number(u.id) === Number(actor.userId));
+      if (!acc) return { code: 404, body: { error: 'notfound' } };
+      if (!(await bcrypt.compare(String(oldp || ''), String(acc.password || '')))) return { code: 400, body: { error: 'oldwrong', message: 'Mật khẩu hiện tại không đúng.' } };
+      acc.password = await bcrypt.hash(String(newp), 10);
+      await saveDB(db);
+      return { code: 200, body: { ok: true } };
+    });
+    res.status(r.code).json(r.body);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
