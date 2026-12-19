@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b64be">
-<title>Giao nhận hồ sơ – Hành chính (0.7.15 Beta By Khoabv)</title>
+<title>Giao nhận hồ sơ – Hành chính (0.7.32 Beta By Khoabv)</title>
 <style>
 /* ==================== 1. BIẾN GIAO DIỆN & NỀN TỔNG THỂ ==================== */
 :root {
@@ -2472,6 +2472,45 @@ body.dark .arc-ctr-tbl tfoot td { background: rgba(15, 23, 42, .45); border-top-
 .arc-ctr-sub { font-size: 11.6px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arc-ctr-row.has-pend td:first-child { box-shadow: inset 4px 0 0 #f59e0b; }
 .arc-ctr-row.no-doc .arc-ctr-link { color: var(--ink2); }
+.arc-ctr-tbl .c-sel { width: 34px; padding-left: 10px; padding-right: 0; }
+.arc-ctr-tbl .c-sel input { width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--crit); }
+.arc-ctr-tbl .c-del { width: 40px; padding-left: 0; padding-right: 0; }
+.arc-del-btn { border: 1px solid transparent; background: transparent; border-radius: 7px; width: 30px; height: 30px; font-size: 15px; line-height: 1; cursor: pointer; opacity: .45; transition: opacity .15s, background .15s, border-color .15s; }
+.arc-ctr-row:hover .arc-del-btn, .arc-del-btn:focus-visible { opacity: 1; }
+.arc-del-btn:hover { background: var(--crit-l); border-color: #fca5a5; }
+.arc-ctr-row.arc-sel-on td { background: var(--crit-l); }
+.bcsl-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.bcsl-file { font-size: 13px; color: var(--ink2); }
+.bcsl-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.bcsl-stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); min-width: 0; }
+.bcsl-stat span { display: block; font-size: 11.5px; color: var(--ink3); font-weight: 600; }
+.bcsl-stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; margin-top: 2px; overflow-wrap: anywhere; }
+.bcsl-stat small { display: block; font-size: 11px; color: var(--ink3); margin-top: 2px; }
+.bcsl-diff { font-size: 13px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bcsl-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.bcsl-tbl-wrap { max-height: 46vh; overflow: auto; }
+.bcsl-tbl td, .bcsl-tbl th { font-size: 12.4px; vertical-align: top; }
+.bcsl-tbl tr.bcsl-warn td { background: var(--warn-l); }
+.bcsl-iss { color: var(--warn-t); font-weight: 600; margin-top: 3px; }
+.bcsl-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+.bcsl-pick-lbl { font-size: 11.6px; color: var(--ink2); font-weight: 600; }
+.bcsl-pick button { font: inherit; font-size: 11.8px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.bcsl-pick button:hover { border-color: var(--brand); color: var(--brand-d); }
+.bcsl-pick button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.bcsl-pick button.on b { color: #fff; }
+.bcsl-pickall { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.8px; margin-bottom: 8px; padding: 7px 10px; border-radius: 9px; background: var(--purple-l); border: 1px solid #ddd6fe; }
+.bcsl-adj-tag { margin-top: 4px; font-size: 11.6px; font-weight: 700; color: var(--purple-t); }
+body.dark .bcsl-pickall { background: rgba(124, 58, 237, .14); border-color: #5b21b6; }
+body.dark .bcsl-tbl tr.bcsl-warn td { background: rgba(217, 119, 6, .12); }
+@media (max-width: 760px) { .bcsl-opts, .bcsl-stats { grid-template-columns: 1fr 1fr; } }
+#localModeBadge { position: fixed; left: 12px; bottom: 12px; z-index: 150; max-width: min(560px, calc(100vw - 96px)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 12px; border-radius: 10px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.2px; line-height: 1.35; box-shadow: var(--shadow-sm); }
+#localModeBadge button { font: inherit; font-size: 11.6px; padding: 3px 9px; border-radius: 7px; border: 1px solid #f59e0b; background: #fff; color: #92400e; cursor: pointer; }
+#localModeBadge button:hover { background: #fef3c7; }
+body.dark #localModeBadge { background: #422006; border-color: #92400e; color: #fde68a; }
+body.dark #localModeBadge button { background: transparent; color: #fde68a; }
+.arc-bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; padding: 8px 12px; border: 1px solid #fca5a5; background: var(--crit-l); border-radius: 10px; font-size: 13px; color: var(--crit-t); }
+body.dark .arc-bulk-bar { background: rgba(220, 38, 38, .12); border-color: #7f1d1d; }
+body.dark .arc-ctr-row.arc-sel-on td { background: rgba(220, 38, 38, .10); }
 .arc-ctr-tbl .c-go { width: 26px; color: var(--ink3); font-size: 20px; font-weight: 700; padding-left: 0; padding-right: 10px; }
 .arc-ctr-row:hover .c-go { color: var(--arc); }
 .arc-ctr-tbl .arc-amt { font-weight: 400; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -2501,6 +2540,11 @@ body.dark .arc-ctr-tbl tfoot td { background: rgba(15, 23, 42, .45); border-top-
   .arc-ctr-tbl td.c-pend .muted { display: none; }
   .arc-ctr-tbl td.c-amt { grid-column: 1 / -1; font-size: 12.6px; display: flex !important; justify-content: space-between; }
   .arc-ctr-tbl td.c-go { position: absolute; right: 10px; top: 14px; }
+  .arc-ctr-tbl tr.arc-ctr-row td.c-sel { position: absolute; left: 10px; top: 14px; padding: 0; }
+  .arc-ctr-tbl tr.arc-ctr-row:has(td.c-sel) { padding-left: 36px; }
+  .arc-ctr-tbl tr.arc-ctr-row td.c-del { position: absolute; right: 28px; top: 7px; }
+  .arc-ctr-tbl tr.arc-ctr-row:has(td.c-del) td.c-name { padding-right: 64px !important; }
+  .arc-del-btn { opacity: .8; }
   .arc-ctr-tbl .m-lbl { display: inline; color: var(--ink3); font-weight: 600; }
   .arc-ctr-tbl tfoot tr { display: grid; gap: 4px; padding: 10px 12px; }
   .arc-ctr-tbl tfoot td { display: flex; justify-content: space-between; padding: 0; border: 0; background: transparent; text-align: left; }
@@ -3951,7 +3995,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
 <!-- ==================== MÀN HÌNH ĐĂNG NHẬP ==================== -->
 <div id="loginScreen" class="login">
   <div class="login-top-right">
-    <span class="ver-pill-login" id="loginVerBadge">0.7.15 Beta By Khoabv</span>
+    <span class="ver-pill-login" id="loginVerBadge">0.7.32 Beta By Khoabv</span>
     <select id="loginLangSel" class="top-ctrl" aria-label="Ngôn ngữ">
       <option value="vi">VI – Tiếng Việt</option>
       <option value="en">EN – English</option>
@@ -4015,7 +4059,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     <nav id="nav"></nav>
     <div class="side-acct" id="sideAcct"></div>
     <div class="side-foot">
-      <span class="small muted" id="sideVerLbl" style="font-weight:700">0.7.15 Beta By Khoabv</span>
+      <span class="small muted" id="sideVerLbl" style="font-weight:700">0.7.32 Beta By Khoabv</span>
       <button type="button" class="theme-tgl" id="themeTglBtn">Tối</button>
     </div>
   </aside>
@@ -4136,7 +4180,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   'use strict';
 
   // ==================== 1. HẰNG SỐ & TIỆN ÍCH ====================
-  const APP_VERSION = '0.7.15 Beta By Khoabv';
+  const APP_VERSION = '0.7.32 Beta By Khoabv';
   const DB_KEY = 'QLCP_HANDOVER_BETA_03_DB';
   const CFG_KEY = 'QLCP_HANDOVER_BETA_03_CFG';
   const ALL_BOARDS_ID = 0;
@@ -4147,10 +4191,99 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
   const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
 
+
+  // ==================== CHẾ ĐỘ CỤC BỘ (khi không có máy chủ API) ====================
+  // Mở file trực tiếp hoặc trên nơi chỉ phục vụ file tĩnh (/api/* trả 404) → các yêu cầu /api/* được xử lý ngay trong trình duyệt,
+  // dữ liệu lưu ở localStorage của trình duyệt này. Có máy chủ thật thì KHÔNG dùng chế độ này.
+  let LOCAL_API = !(location.protocol === 'http:' || location.protocol === 'https:');
+  const rawFetch = window.fetch.bind(window);
+  const apiFetch = (url, opts) => (LOCAL_API ? LocalServer.handle(url, opts || {}) : rawFetch(url, opts));
+  const LocalServer = (() => {
+    const K_DB = 'QLCP_LOCAL_SERVER_DB_V1', K_SS = 'QLCP_LOCAL_SERVER_SESSION_V1';
+    let M = null; let updatedAt = new Date().toISOString();
+    const cp = (o) => JSON.parse(JSON.stringify(o));
+    const db = () => {
+      if (M) return M;
+      try { const raw = localStorage.getItem(K_DB); if (raw) M = JSON.parse(raw); } catch (_) {}
+      if (!M || typeof M !== 'object') M = defaultDB();
+      return M;
+    };
+    const persist = () => { try { localStorage.setItem(K_DB, JSON.stringify(M)); } catch (err) { console.error('Không lưu được dữ liệu cục bộ:', err); } };
+    const getS = () => { try { return JSON.parse(localStorage.getItem(K_SS) || 'null'); } catch (_) { return null; } };
+    const setS = (v) => { try { if (v) localStorage.setItem(K_SS, JSON.stringify(v)); else localStorage.removeItem(K_SS); } catch (_) {} };
+    const J = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json' } });
+    const eqi = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+    async function handle(url, opts) {
+      let path; try { path = new URL(url, 'http://local/').pathname; } catch (_) { return J(400, { error: 'bad_url' }); }
+      const m = String(opts.method || 'GET').toUpperCase();
+      let b = {}; if (typeof opts.body === 'string') { try { b = JSON.parse(opts.body); } catch (_) {} }
+      const D = db(); const s = getS();
+      if (path === '/api/public/boards') return J(200, { boards: cp(D.boards || []) });
+      if (path === '/api/me') return J(200, s ? { authed: true, actor: s } : { authed: false });
+      if (path === '/api/login') {
+        if (b.tab === 'contractor') {
+          const c = (D.contractors || []).find(x => eqi(x.username, b.username) && x.password === b.password && Number(x.board_id) === Number(b.boardId));
+          if (!c) return J(401, { error: 'bad_login', message: 'Sai tên đăng nhập hoặc mật khẩu.' });
+          if (c.status && c.status !== 'active') return J(403, { error: 'locked', message: 'Tài khoản Nhà thầu đang bị khóa / chưa kích hoạt.' });
+          setS({ type: 'contractor', contractorId: c.id, boardId: c.board_id, actorId: null });
+          return J(200, { contractor: cp(c) });
+        }
+        const u = (D.users || []).find(x => eqi(x.username, b.username) && x.password === b.password && (x.role === 'admin' || Number(x.board_id) === Number(b.boardId)));
+        if (!u) return J(401, { error: 'bad_login', message: 'Sai tên đăng nhập hoặc mật khẩu.' });
+        setS({ type: 'staff', userId: u.id, boardId: u.role === 'admin' ? Number(b.boardId) : u.board_id });
+        return J(200, { user: cp(u) });
+      }
+      if (path === '/api/logout') { setS(null); return J(200, { ok: true }); }
+      if (!s) return J(401, { error: 'unauthorized', message: 'Chưa đăng nhập' });
+      if (path === '/api/db') {
+        if (s.type === 'contractor') return J(200, { db: Object.assign(cp(D), { contractors: cp((D.contractors || []).filter(c => Number(c.id) === Number(s.contractorId))) }), updated_at: updatedAt });
+        return J(200, { db: cp(D), updated_at: updatedAt });
+      }
+      if (path === '/api/save') {
+        if (b.db && typeof b.db === 'object') {
+          if (s.type === 'contractor') {
+            const mine = Array.isArray(b.db.contractors) ? b.db.contractors.find(c => Number(c.id) === Number(s.contractorId)) : null;
+            const rest = (D.contractors || []).filter(c => Number(c.id) !== Number(s.contractorId));
+            M = Object.assign(cp(b.db), { contractors: mine ? rest.concat([cp(mine)]) : cp(D.contractors || []) });
+          } else M = cp(b.db);
+          updatedAt = new Date().toISOString(); persist();
+        }
+        return J(200, { updated_at: updatedAt });
+      }
+      if (path === '/api/contractor-actor') { s.actorId = b.personId; setS(s); return J(200, { ok: true }); }
+      if (path === '/api/change-password') {
+        const acc = s.type === 'contractor' ? (D.contractors || []).find(c => Number(c.id) === Number(s.contractorId)) : (D.users || []).find(u => Number(u.id) === Number(s.userId));
+        if (!acc) return J(404, { error: 'not_found', message: 'Không tìm thấy tài khoản' });
+        if (String(acc.password || '') !== String(b.oldp || '')) return J(400, { error: 'bad_password', message: 'Mật khẩu hiện tại không đúng' });
+        if (!b.newp || String(b.newp).length < 6) return J(400, { error: 'weak_password', message: 'Mật khẩu mới tối thiểu 6 ký tự' });
+        acc.password = String(b.newp); persist();
+        return J(200, { ok: true });
+      }
+      // File PDF / ảnh: ở chế độ cục bộ đã lưu trong IndexedDB của trình duyệt (FileStore tự lưu bản sao) → không cần máy chủ
+      if (path.indexOf('/api/files/') === 0) return m === 'GET' ? J(404, { error: 'not_found' }) : J(200, { ok: true });
+      return J(404, { error: 'not_found' });
+    }
+    function reset() { try { localStorage.removeItem(K_DB); localStorage.removeItem(K_SS); } catch (_) {} M = null; }
+    return { handle, reset };
+  })();
+  function showLocalBadge() {
+    if (document.getElementById('localModeBadge')) return;
+    const el = document.createElement('div');
+    el.id = 'localModeBadge';
+    el.innerHTML = '<span>⚠ <b>Chế độ cục bộ</b> – chưa kết nối máy chủ. Dữ liệu chỉ lưu trên trình duyệt này.</span> <button type="button" id="localModeReset">Xóa dữ liệu cục bộ</button>';
+    document.body.appendChild(el);
+    el.querySelector('#localModeReset').onclick = () => UI.openConfirm({
+      title: 'Xóa dữ liệu cục bộ?',
+      message: 'Toàn bộ dữ liệu đã nhập ở chế độ cục bộ trên trình duyệt này sẽ bị xóa và trở về dữ liệu mẫu ban đầu. Dữ liệu trên máy chủ (nếu có) không bị ảnh hưởng.',
+      okText: 'Xóa và tải lại', okClass: 'danger-solid',
+      onConfirm: () => { LocalServer.reset(); location.reload(); }
+    });
+  }
+
   // ==================== CẦU NỐI MÁY CHỦ (Mức 2 – Cổng bảo vệ) ====================
   const API = {
     async call(path, opts) {
-      const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' }, opts || {}));
+      const r = await apiFetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' }, opts || {}));
       let j = null; try { j = await r.json(); } catch (_) {}
       if (!r.ok) { const e = new Error((j && j.message) || (j && j.error) || ('HTTP ' + r.status)); e.code = j && j.error; e.status = r.status; throw e; }
       return j;
@@ -5617,7 +5750,8 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     DB.chats.msgs = DB.chats.msgs.filter(m => m && m.tid && m.from);
   }
 
-  const USE_SERVER = location.protocol === 'http:' || location.protocol === 'https:';
+  // Luôn đi qua lớp API: máy chủ thật, hoặc máy chủ cục bộ trong trình duyệt khi không có máy chủ (xem LOCAL_API)
+  const USE_SERVER = true;
   let serverReady = !USE_SERVER;
   let lastServerUpdatedAt = '';
   let saveTimer = null;
@@ -5629,7 +5763,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), ms);
     try {
-      return await fetch(url, { ...(opts || {}), signal: ctrl.signal });
+      return await apiFetch(url, { ...(opts || {}), signal: ctrl.signal });
     } finally {
       clearTimeout(timer);
     }
@@ -5992,7 +6126,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
           const blob = val && val.blob ? val.blob : val;
           const fileName = (val && val.name) || key;
           const mimeType = (val && val.type) || (blob && blob.type) || 'application/octet-stream';
-          const res = await fetch('/api/files/' + encodeURIComponent(key), {
+          const res = await apiFetch('/api/files/' + encodeURIComponent(key), {
             method: 'PUT',
             headers: {
               'Content-Type': mimeType,
@@ -6016,7 +6150,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
           if (cached && cached.blob) return cached;
         } catch (_) {}
         if (USE_SERVER) {
-          const res = await fetch('/api/files/' + encodeURIComponent(key));
+          const res = await apiFetch('/api/files/' + encodeURIComponent(key));
           if (res.status === 404) return null;
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const blob = await res.blob();
@@ -6034,7 +6168,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       async del(key) {
         localDel(key).catch(() => {});
         if (USE_SERVER) {
-          await fetch('/api/files/' + encodeURIComponent(key), { method: 'DELETE' }).catch(() => {});
+          await apiFetch('/api/files/' + encodeURIComponent(key), { method: 'DELETE' }).catch(() => {});
         }
       }
     };
@@ -6052,7 +6186,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     FileStore.get(p.key).then(rec => {
       if (!rec || !rec.blob) {
         if (w) w.close();
-        toast(USE_SERVER ? 'Không tìm thấy file PDF trên kho chung Railway (có thể file đã bị xóa hoặc tải lên trước khi nối kho chung)' : 'Không tìm thấy file PDF trên trình duyệt này (file chỉ có trên máy đã tải lên)', 1);
+        toast((USE_SERVER && !LOCAL_API) ? 'Không tìm thấy file PDF trên kho chung Railway (có thể file đã bị xóa hoặc tải lên trước khi nối kho chung)' : 'Không tìm thấy file PDF trên trình duyệt này (file chỉ có trên máy đã tải lên)', 1);
         return;
       }
       const blob = rec.blob.type === 'application/pdf' ? rec.blob : new Blob([rec.blob], { type: 'application/pdf' });
@@ -6153,7 +6287,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         if (it.file) return URL.createObjectURL(it.file);
         try { const r = await FileStore.get(it.key); return r && r.blob ? URL.createObjectURL(r.blob) : ''; } catch (_) { return ''; }
       }));
-      if (!urls.some(Boolean)) { toast(USE_SERVER ? 'Không tìm thấy ảnh trên kho chung Railway (có thể ảnh đã bị xóa hoặc tải lên trước khi nối kho chung)' : 'Không tìm thấy ảnh trên trình duyệt này (ảnh chỉ có trên máy đã tải lên)', 1); return; }
+      if (!urls.some(Boolean)) { toast((USE_SERVER && !LOCAL_API) ? 'Không tìm thấy ảnh trên kho chung Railway (có thể ảnh đã bị xóa hoặc tải lên trước khi nối kho chung)' : 'Không tìm thấy ảnh trên trình duyệt này (ảnh chỉ có trên máy đã tải lên)', 1); return; }
       el.querySelector('.iv-strip').innerHTML = list.length > 1 ? list.map((it, i) => `<button type="button" data-iv="${i}" title="${esc(it.name || '')}">${urls[i] ? `<img src="${urls[i]}" alt="">` : '?'}</button>`).join('') : '';
       el.classList.remove('hidden');
       show(start || 0, 0);
@@ -7631,7 +7765,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
             <button type="button" class="btn sm primary" id="chatNew" title="Nhắn tin cho cán bộ Ban / Nhà thầu">+ Mới</button>
           </div>
           <div class="chat-threads">${listHtml}</div>
-          <div class="chat-note">${USE_SERVER ? 'Tin nhắn đồng bộ qua kho chung Railway.' : 'Tin nhắn lưu trên trình duyệt này.'}</div>
+          <div class="chat-note">${(USE_SERVER && !LOCAL_API) ? 'Tin nhắn đồng bộ qua kho chung Railway.' : 'Tin nhắn lưu trên trình duyệt này.'}</div>
         </aside>
         <section class="chat-main">${mainHtml}</section>
       </div>`;
@@ -11549,7 +11683,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         } catch (err) {
           subBtn.disabled = false;
           subBtn.textContent = doc ? 'Lưu thay đổi' : '+ Đưa vào kho';
-          return toast((USE_SERVER ? 'Không tải được file PDF lên kho chung Railway' : 'Không lưu được file PDF trên trình duyệt này') + (err && err.message ? ': ' + err.message : ''), 1);
+          return toast(((USE_SERVER && !LOCAL_API) ? 'Không tải được file PDF lên kho chung Railway' : 'Không lưu được file PDF trên trình duyệt này') + (err && err.message ? ': ' + err.message : ''), 1);
         }
         data.pdf = { key, name: pdfNew.name, size: pdfNew.size };
       } else {
@@ -11567,7 +11701,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         } catch (err) {
           subBtn.disabled = false;
           subBtn.textContent = doc ? 'Lưu thay đổi' : '+ Đưa vào kho';
-          return toast((USE_SERVER ? 'Không tải được ảnh lên kho chung Railway' : 'Không lưu được ảnh trên trình duyệt này') + (err && err.message ? ': ' + err.message : ''), 1);
+          return toast(((USE_SERVER && !LOCAL_API) ? 'Không tải được ảnh lên kho chung Railway' : 'Không lưu được ảnh trên trình duyệt này') + (err && err.message ? ': ' + err.message : ''), 1);
         }
         imgOut.push({ key, name: it.name, size: it.size, type: it.type });
       }
@@ -11677,7 +11811,8 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         .filter(h => h.name !== NO_CONTRACT || h.docs.length)
         .sort((a, b) => (b.docs.length - a.docs.length) || a.name.localeCompare(b.name, 'vi'));
     });
-    const glist = Array.from(groups.values()).filter(g => g.name).sort((a, b) => (b.docs.length - a.docs.length) || a.name.localeCompare(b.name, 'vi'));
+    const hidRows = Array.isArray(DB.arcHiddenCtrs) ? DB.arcHiddenCtrs : [];
+    const glist = Array.from(groups.values()).filter(g => g.name && (g.docs.length || !hidRows.includes(`${scope}|${g.key}`))).sort((a, b) => (b.docs.length - a.docs.length) || a.name.localeCompare(b.name, 'vi'));
     return { F, hasFlt, allDocs, docs, pendingAll, groups, glist, scope, internal };
   }
 
@@ -11957,6 +12092,363 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     };
   }
 
+  // ==================== NHẬP EXCEL BÁO CÁO SẢN LƯỢNG (BCSL) VÀO KHO "HỒ SƠ NHÀ THẦU" ====================
+  // Mẫu BCSL: U = Tên nhà thầu, V = Nội dung HĐ/gói thầu (dòng chi tiết: "Hợp đồng - Tạm ứng", "PL01…", "Thanh toán đợt n"…),
+  // W = Số hợp đồng, Y/Z/AA = Tổng HĐ+PL / Giá trị HĐ / Giá trị PLHĐ, CS/CT/DI = GT thực hiện / GT ĐNTT / GT kế toán duyệt, DJ = Ngày duyệt
+  const BCSL_TT_COLS = { CT: 'CT – Giá trị ĐNTT', CS: 'CS – Giá trị thực hiện kỳ này', DI: 'DI – GT kế toán đã duyệt (SAP)' };
+  const bcslKeyOf = (d) => [Number(d.board_id), norm(d.contractor), norm(d.contract), d.category, norm(d.title)].join('|');
+
+  function bcslParse(wbk, sheetName, ttCol) {
+    const ws = wbk.Sheets[sheetName];
+    if (!ws || !ws['!ref']) throw new Error('Sheet trống hoặc không đọc được');
+    const sv = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+    const get = (col, r) => { const c = ws[col + r]; if (!c || c.t === 'e' || c.v === undefined || c.v === null) return ''; return c.v; };
+    const S_ = (col, r) => sv(get(col, r));
+    const has = (col, r) => { const c = ws[col + r]; return !!c && (c.t === 'e' || sv(c.v) !== ''); }; // ô lỗi (#N/A) vẫn tính là có dữ liệu
+    const N_ = (col, r) => Math.round(parseNum(get(col, r)) * 1) || 0;
+    const numOf = (col, r) => { const v = get(col, r); return typeof v === 'number' ? (isFinite(v) ? v : 0) : parseNum(v); };
+    const dateOf = (col, r) => {
+      const v = get(col, r);
+      if (typeof v === 'number' && v > 30000 && v < 80000 && typeof XLSX !== 'undefined') { const p = XLSX.SSF.parse_date_code(v); if (p) return `${p.y}-${pad2(p.m)}-${pad2(p.d)}`; }
+      const m = sv(v).match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      return m ? `${m[3]}-${pad2(+m[2])}-${pad2(+m[1])}` : '';
+    };
+    const lastRow = XLSX.utils.decode_range(ws['!ref']).e.r + 1;
+    let head = 0;
+    for (let r = 1; r <= Math.min(30, lastRow); r++) { if (norm(S_('U', r)).includes('ten nha thau') && norm(S_('W', r)).includes('so hop dong')) { head = r; break; } }
+    if (!head) throw new Error('Không đúng mẫu BCSL: không thấy tiêu đề "Tên nhà thầu" (cột U) và "Số hợp đồng" (cột W)');
+
+    const classify = (l) => {
+      const n = norm(l);
+      if (!n) return null;
+      if (n.includes('dong copy')) return 'skip';
+      if (/^(hop dong|hd\b)\s*-?\s*phu luc/.test(n)) return 'PL';
+      if (/^(hop dong|hd\b)/.test(n)) return 'HD';
+      if (/^tam ung\s*(-\s*)?(pl|phu luc)/.test(n) || /^(pl|phu luc)/.test(n)) return 'PL';
+      if (/^tam ung/.test(n)) return 'TU';
+      if (n.includes('thanh toan')) return 'TT';
+      if (n.includes('quyet toan')) return 'QT';
+      return 'other';
+    };
+    const contracts = []; const skipped = []; let cur = null; let group = '';
+    for (let r = head + 1; r <= lastRow; r++) {
+      const U = S_('U', r), V = S_('V', r), W = S_('W', r), CP = S_('CP', r);
+      if (norm(U) === 'tong cong') break;
+      if (typeof get('U', r) === 'number' || typeof get('V', r) === 'number') continue; // dòng đánh số cột (16), (17)…
+      const meta = ['B', 'C', 'E', 'T'].some(k => has(k, r)) || (!!S_('A', r) && !['HD', 'PL', 'TU', 'TT', 'QT'].includes(classify(V || CP)));
+      if (!V && !W) {
+        if (U && meta) { group = U; cur = null; } // dòng nhóm dự án
+        else if (U || CP) skipped.push({ r, ctr: U, lbl: CP, why: 'Không có nội dung / số HĐ' });
+        continue;
+      }
+      if (meta) {
+        cur = { r, U, V, W, Y: numOf('Y', r), Z: numOf('Z', r), A: S_('A', r), B: S_('B', r), T: S_('T', r), group, items: [] };
+        contracts.push(cur); continue;
+      }
+      const it = { r, U, W, lbl: V || CP, Y: numOf('Y', r), Z: numOf('Z', r), AA: numOf('AA', r), CS: numOf('CS', r), CT: numOf('CT', r), DI: numOf('DI', r), date: dateOf('DJ', r) };
+      if (!cur) { skipped.push({ r, ctr: U, lbl: it.lbl, why: 'Không thuộc hợp đồng nào' }); continue; }
+      cur.items.push(it);
+    }
+
+    // Gộp các cách viết khác nhau của cùng 1 tên Nhà thầu (CP / Cổ phần, hoa / thường)
+    const nameKey = (n) => norm(n).replace(/cong ty|cty/g, '').replace(/co phan/g, 'cp').replace(/trach nhiem huu han/g, 'tnhh').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+    const cnt = new Map();
+    contracts.forEach(c => { c.raw = c.U || (c.items.find(i => i.U) || {}).U || ''; if (c.raw) cnt.set(c.raw, (cnt.get(c.raw) || 0) + 1); });
+    const byKey = new Map();
+    cnt.forEach((n, name) => { const k = nameKey(name); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(name); });
+    const canon = new Map();
+    byKey.forEach(list => {
+      const best = list.slice().sort((a, b) => (cnt.get(b) - cnt.get(a)) || ((a === a.toUpperCase()) - (b === b.toUpperCase())) || a.localeCompare(b, 'vi'))[0];
+      list.forEach(n => canon.set(n, best));
+    });
+    const renames = Array.from(canon.entries()).filter(([a, b]) => a !== b);
+
+    const badCtr = (n) => !n || /^[.…\s]*$/.test(n) || ['dang chay thau', 'da duyet', 'dang moi thau', 'chua co'].includes(norm(n));
+    const badHd = (h) => !h || /\.\.\.|…/.test(h) || /chay thau|moi thau/.test(norm(h));
+    const money = (n) => fmtMoney(n);
+    const docs = []; const review = []; const seenKey = new Set();
+    contracts.forEach(c => {
+      const ctr = canon.get(c.raw) || c.raw;
+      const hd = c.W || (c.items.find(i => i.W) || {}).W || '';
+      const block = [], warn = [];
+      if (badCtr(c.raw)) block.push(`Tên nhà thầu không hợp lệ: "${c.raw || '(trống)'}"`);
+      if (!hd) block.push('Thiếu số hợp đồng'); else if (badHd(hd)) block.push(`Số HĐ chưa đầy đủ: "${hd}"`);
+      const nb = [c.group ? `Dự án: ${c.group}` : '', c.A && !/^\d+$/.test(c.A) ? `QS: ${c.A}` : '', c.B ? `Tình trạng lưu trữ (Excel): ${c.B}` : '', c.T ? `Mã NT SAP: ${c.T}` : ''].filter(Boolean).join('; ');
+      const out = []; let hdItem = null; let plSum = 0; let extraHd = 0;
+      const base = (it) => ({ xrow: it.r, crow: c.r, contractor: ctr, contract: hd, ref_no: hd, doc_date: it.date || '' });
+      c.items.forEach(it => {
+        const k = classify(it.lbl);
+        if (!k || k === 'skip') { skipped.push({ r: it.r, ctr, lbl: it.lbl, why: k ? 'Dòng copy' : 'Không có nội dung' }); return; }
+        if (k === 'HD') {
+          if (!hdItem) { hdItem = it; return; }
+          // Dòng "Hợp đồng - …" thứ 2 trở đi có giá trị: giá trị cộng thêm của Hợp đồng → tài liệu Hợp đồng riêng
+          const amt = it.Y || it.Z;
+          if (!amt) { if (it.CT) out.push({ ...base(it), category: 'Khác', title: `${it.lbl} – ${c.V} (dòng ${it.r})`, amount: Math.round(it.CT), note: [nb, `Tạm ứng ĐNTT: ${money(it.CT)}`].join('; ') }); else skipped.push({ r: it.r, ctr, lbl: it.lbl, why: 'Dòng Hợp đồng lặp, không có giá trị' }); return; }
+          extraHd += amt;
+          out.push({ ...base(it), category: 'Hợp đồng', title: `${c.V || hd} (dòng ${it.r})`, amount: Math.round(amt), note: [nb, it.CT ? `Tạm ứng ĐNTT: ${money(it.CT)}` : ''].filter(Boolean).join('; ') });
+          return;
+        }
+        if (k === 'PL') {
+          const amt = it.Y || it.AA;
+          if (!amt) { skipped.push({ r: it.r, ctr, lbl: it.lbl, why: 'Phụ lục chưa có giá trị' }); return; }
+          plSum += amt;
+          out.push({ ...base(it), category: 'Phụ lục', title: `${it.lbl} – ${c.V}`, amount: Math.round(amt), note: [nb, it.CT ? `Tạm ứng ĐNTT: ${money(it.CT)}` : ''].filter(Boolean).join('; ') });
+          return;
+        }
+        if (!(it.Y || it.CS || it.CT || it.DI)) { skipped.push({ r: it.r, ctr, lbl: it.lbl, why: 'Đợt chưa phát sinh (trống giá trị)' }); return; }
+        const others = Object.keys(BCSL_TT_COLS).filter(x => x !== ttCol && it[x]).map(x => `${BCSL_TT_COLS[x].split(' – ')[1]}: ${money(it[x])}`);
+        out.push({ ...base(it), category: (k === 'TT' || k === 'QT') ? 'Thanh Quyết toán' : 'Khác', title: `${it.lbl} – ${c.V}`, amount: Math.round(it[ttCol] || 0), note: [nb, ...others].filter(Boolean).join('; ') });
+      });
+      // Giá trị Hợp đồng: cột Z (Giá trị HĐ) → dòng chi tiết "Hợp đồng" → Tổng HĐ+PL (Y) trừ Phụ lục
+      const hdDet = hdItem ? (hdItem.Y || hdItem.Z) : 0;
+      const hdAmt = c.Z > 0 ? c.Z : (hdDet || Math.max(c.Y - plSum - extraHd, 0));
+      if (hdAmt || c.V) out.unshift({ mainHd: true, xrow: hdItem ? hdItem.r : c.r, crow: c.r, contractor: ctr, contract: hd, ref_no: hd, doc_date: '', category: 'Hợp đồng', title: c.V || hd, amount: Math.round(hdAmt), note: [nb, hdItem && hdItem.CT ? `Tạm ứng ĐNTT: ${money(hdItem.CT)}` : ''].filter(Boolean).join('; ') });
+      const tot = hdAmt + extraHd + plSum;
+      let mis = null;
+      if (Math.abs(tot - c.Y) > 1) {
+        warn.push(`HĐ (${money(hdAmt + extraHd)}) + PL (${money(plSum)}) = ${money(tot)} ≠ cột Y Tổng HĐ+PL (${money(c.Y)})`);
+        mis = { crow: c.r, det: Math.round(tot), y: Math.round(c.Y), ctr, hd, v: c.V || hd, nb };
+      }
+      if (ctr !== c.raw) warn.push(`Gộp tên "${c.raw}" → "${ctr}"`);
+      const hold = block.length > 0;
+      out.forEach(d => {
+        // 2 dòng trùng Nhà thầu + HĐ + Phân loại + Tên → thêm số dòng Excel để không ghi đè nhau khi nhập lại
+        const k = [norm(d.contractor), norm(d.contract), d.category, norm(d.title)].join('|');
+        if (seenKey.has(k)) d.title += ` (dòng ${d.xrow})`;
+        seenKey.add([norm(d.contractor), norm(d.contract), d.category, norm(d.title)].join('|'));
+        d.hold = hold; d.issue = block.concat(warn).join('; '); d.mis = mis;
+      });
+      docs.push(...out);
+      if (hold || warn.length) review.push({ r: c.r, ctr: c.raw || '(trống)', hd, content: c.V, hold, issue: block.concat(warn).join('; '), mis });
+    });
+    return { sheetName, docs, review, skipped, renames, nContracts: contracts.length };
+  }
+
+  // Hợp đồng chọn "Theo cột Y": thêm 1 dòng Phụ lục điều chỉnh = cột Y − tổng dòng chi tiết, để Tổng HĐ+PL khớp Excel
+  const BCSL_ADJ_PREFIX = 'Điều chỉnh chênh lệch theo Tổng HĐ+PL (cột Y)';
+  const bcslAdjDoc = (m) => ({
+    bcsl_adj: true, xrow: m.crow, crow: m.crow, contractor: m.ctr, contract: m.hd, ref_no: m.hd, doc_date: '',
+    category: 'Phụ lục', title: `${BCSL_ADJ_PREFIX} – ${m.v}`, amount: m.y - m.det,
+    note: [m.nb, `Tổng dòng chi tiết HĐ+PL: ${fmtMoney(m.det)}`, `Cột Y Tổng HĐ+PL: ${fmtMoney(m.y)}`, `Chênh lệch điều chỉnh: ${fmtMoney(m.y - m.det)}`].filter(Boolean).join('; '),
+    issue: '', mis: m
+  });
+  const bcslCtrHdKey = (boardId, ctr, hd) => [Number(boardId), norm(ctr), norm(hd)].join('|');
+  const bcslHasAdj = (boardId, m) => DB.archives.some(a => a.bcsl_adj && bcslCtrHdKey(a.board_id, a.contractor, a.contract) === bcslCtrHdKey(boardId, m.ctr, m.hd));
+
+  // So với dữ liệu đang có: mới / cập nhật / không đổi (khóa: Ban + Nhà thầu + Số HĐ + Phân loại + Tên tài liệu)
+  function bcslDiff(docs, boardId) {
+    const ex = new Map();
+    DB.archives.forEach(a => { if (!isInternalDoc(a)) ex.set(bcslKeyOf(a), a); });
+    const res = { add: [], upd: [], same: [] };
+    docs.forEach(d0 => {
+      const d = { ...d0, board_id: Number(boardId) };
+      const old = ex.get(bcslKeyOf(d));
+      if (!old) res.add.push(d);
+      else if (Math.round(parseNum(old.amount)) !== d.amount || String(old.note || '') !== d.note || (d.doc_date && old.doc_date !== d.doc_date)) res.upd.push({ d, old });
+      else res.same.push(d);
+    });
+    // Dòng điều chỉnh đã nhập lần trước nhưng lần này chọn "Theo dòng chi tiết" (hoặc hết chênh lệch) → gỡ đi
+    const hdKeys = new Set(docs.map(d => bcslCtrHdKey(boardId, d.contractor, d.contract)));
+    const keep = new Set(docs.map(d => bcslKeyOf({ ...d, board_id: Number(boardId) })));
+    res.del = DB.archives.filter(a => a.bcsl_adj && Number(a.board_id) === Number(boardId) && hdKeys.has(bcslCtrHdKey(a.board_id, a.contractor, a.contract)) && !keep.has(bcslKeyOf(a)));
+    return res;
+  }
+
+  function bcslApply(diff, boardId, meta) {
+    const who = actorDisplayName(), now = nowIso();
+    diff.add.forEach(d => {
+      DB.archives.unshift({
+        id: DB.nextId++, board_id: Number(boardId), scope: 'ctr', record_id: null,
+        contractor: d.contractor, contract: d.contract, category: d.category, title: d.title, ref_no: d.ref_no,
+        doc_date: d.doc_date || '', amount: d.amount, link: '', pdf: null, images: [], location: '', note: d.note,
+        source: `BCSL: ${meta.file} › ${meta.sheet} (dòng ${d.xrow})`, bcsl_adj: !!d.bcsl_adj,
+        created_at: now, created_by: who, updated_at: '', updated_by: ''
+      });
+    });
+    const delIds = new Set((diff.del || []).map(a => Number(a.id)));
+    if (delIds.size) DB.archives = DB.archives.filter(a => !delIds.has(Number(a.id)));
+    diff.upd.forEach(({ d, old }) => {
+      old.amount = d.amount; old.note = d.note; if (d.doc_date) old.doc_date = d.doc_date;
+      old.source = `BCSL: ${meta.file} › ${meta.sheet} (dòng ${d.xrow})`;
+      old.updated_at = now; old.updated_by = who;
+    });
+    addAudit('Kho lưu trữ', 'Nhập Excel BCSL', `${meta.file} › sheet ${meta.sheet} → ${boardName(boardId)}: ${diff.add.length} tài liệu mới, ${diff.upd.length} cập nhật, ${diff.same.length} không đổi${delIds.size ? `, gỡ ${delIds.size} dòng điều chỉnh cũ` : ''} · Giá trị Thanh Quyết toán theo cột ${meta.ttCol}${meta.nY || meta.nDet ? ` · HĐ lệch tổng: ${meta.nDet} theo dòng chi tiết, ${meta.nY} theo cột Y` : ''}`, null, Number(boardId));
+    saveDB();
+  }
+
+  function openBcslImport() {
+    if (!canManageArchive()) return;
+    if (typeof XLSX === 'undefined') return toast('Thư viện đọc Excel chưa tải xong, vui lòng thử lại sau giây lát', 1);
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.xlsx,.xlsm,.xls';
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      let wbk;
+      try { wbk = XLSX.read(await f.arrayBuffer(), { type: 'array', cellStyles: false, cellNF: false, cellHTML: false }); }
+      catch (err) { return toast('Không đọc được file Excel: ' + (err && err.message ? err.message : err), 1); }
+      bcslWizard(wbk, f.name);
+    };
+    inp.click();
+  }
+
+  function bcslWizard(wbk, fileName) {
+    const boards = (DB.boards || []).filter(b => b && b.id !== ALL_BOARDS_ID);
+    const aid = activeBoardId();
+    const st = {
+      sheet: wbk.SheetNames.find(n => /^PMU-SG/i.test(n)) || wbk.SheetNames.find(n => /^PMU/i.test(n)) || wbk.SheetNames[0],
+      board: aid && aid !== ALL_BOARDS_ID ? aid : (boards[0] && boards[0].id), ttCol: 'CT', tab: 'add', res: null, err: '',
+      pick: {} // số dòng HĐ trong Excel → 'det' (theo dòng chi tiết) | 'y' (theo cột Y)
+    };
+    // Mặc định: HĐ đã có dòng điều chỉnh từ lần nhập trước → giữ "Theo cột Y"; còn lại "Theo dòng chi tiết"
+    const pickOf = (m) => st.pick[m.crow] || (bcslHasAdj(st.board, m) ? 'y' : 'det');
+    const pickHtml = (m) => {
+      const v = pickOf(m);
+      return `<div class="bcsl-pick" role="group" aria-label="Cách nhập khi lệch tổng">
+        <span class="bcsl-pick-lbl">Khi nhập lấy:</span>
+        <button type="button" class="${v === 'det' ? 'on' : ''}" data-bcsl-pick="det" data-crow="${m.crow}" title="Nhập đúng giá trị từng dòng Hợp đồng / Phụ lục">Theo dòng chi tiết · <b>${fmtMoney(m.det)}</b></button>
+        <button type="button" class="${v === 'y' ? 'on' : ''}" data-bcsl-pick="y" data-crow="${m.crow}" title="Thêm 1 dòng Phụ lục điều chỉnh ${fmtMoney(m.y - m.det)} để Tổng HĐ+PL khớp cột Y">Theo cột Y · <b>${fmtMoney(m.y)}</b></button>
+      </div>`;
+    };
+    const run = () => {
+      st.err = ''; st.res = null;
+      try { st.res = bcslParse(wbk, st.sheet, st.ttCol); } catch (e) { st.err = e && e.message ? e.message : String(e); }
+    };
+    const draw = () => {
+      const R = st.res;
+      const base = R ? R.docs.filter(d => !d.hold) : [];
+      const misList = R ? R.review.filter(x => !x.hold && x.mis).map(x => x.mis) : [];
+      const nY = misList.filter(m => pickOf(m) === 'y').length, nDet = misList.length - nY;
+      const imp = base.concat(misList.filter(m => pickOf(m) === 'y' && m.y - m.det).map(bcslAdjDoc));
+      const diff = R ? bcslDiff(imp, st.board) : { add: [], upd: [], same: [], del: [] };
+      st.nY = nY; st.nDet = nDet;
+      st.diff = diff;
+      const cats = ['Hợp đồng', 'Phụ lục', 'Thanh Quyết toán', 'Khác'].map(c => ({ c, n: imp.filter(d => d.category === c).length }));
+      const sumHd = imp.filter(d => ARC_SUM_HD.includes(d.category)).reduce((a, d) => a + d.amount, 0);
+      const sumTt = imp.filter(d => d.category === 'Thanh Quyết toán').reduce((a, d) => a + d.amount, 0);
+      const nCtr = new Set(imp.map(d => norm(d.contractor))).size;
+      const holds = R ? R.review.filter(x => x.hold) : [];
+      const warns = R ? R.review.filter(x => !x.hold) : [];
+      const tabs = [['add', `Tài liệu mới (${diff.add.length})`], ['upd', `Cập nhật (${diff.upd.length})`], ['hold', `Cần xem lại – chưa nhập (${holds.length})`], ['warn', `Lưu ý số liệu (${warns.length})`], ['skip', `Bỏ qua (${R ? R.skipped.length : 0})`], ['ren', `Gộp tên (${R ? R.renames.length : 0})`]];
+      const docTbl = (list, isUpd) => `<div class="set-tbl-wrap bcsl-tbl-wrap"><table class="data bcsl-tbl"><thead><tr><th>Dòng</th><th>Nhà thầu</th><th>Số HĐ</th><th>Phân loại</th><th>Tên tài liệu</th><th class="num">Giá trị (VNĐ)</th>${isUpd ? '<th class="num">Giá trị cũ</th>' : ''}<th>Ghi chú / Lưu ý</th></tr></thead><tbody>
+        ${list.slice(0, 600).map(x => { const d = isUpd ? x.d : x; return `<tr class="${d.issue ? 'bcsl-warn' : ''}"><td>${d.xrow}</td><td>${esc(d.contractor)}</td><td>${esc(d.contract)}</td><td>${esc(d.category)}</td><td>${esc(d.title)}</td><td class="num">${fmtMoney(d.amount)}</td>${isUpd ? `<td class="num muted">${fmtMoney(x.old.amount)}</td>` : ''}<td class="small">${esc(d.note)}${d.issue ? `<div class="bcsl-iss">⚠ ${esc(d.issue)}</div>` : ''}${d.mis && d.mainHd ? pickHtml(d.mis) : ''}${d.bcsl_adj ? '<div class="bcsl-adj-tag">↳ Dòng điều chỉnh do chọn "Theo cột Y"</div>' : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="muted c" style="padding:18px">Không có</td></tr>'}
+        ${list.length > 600 ? `<tr><td colspan="8" class="muted c">… và ${list.length - 600} dòng khác</td></tr>` : ''}</tbody></table></div>`;
+      const simpleTbl = (heads, rows) => `<div class="set-tbl-wrap bcsl-tbl-wrap"><table class="data bcsl-tbl"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="muted c" style="padding:18px">Không có</td></tr>`}</tbody></table></div>`;
+      let body = '';
+      if (R) {
+        if (st.tab === 'add') body = docTbl(diff.add);
+        else if (st.tab === 'upd') body = docTbl(diff.upd, true);
+        else if (st.tab === 'hold') body = simpleTbl(['Dòng', 'Nhà thầu (gốc)', 'Số HĐ', 'Nội dung HĐ', 'Lý do'], holds.map(x => [x.r, x.ctr, x.hd, x.content, x.issue]));
+        else if (st.tab === 'warn') body = `
+          ${misList.length ? `<div class="bcsl-pickall"><b>${misList.length}</b> HĐ lệch Tổng HĐ+PL (${nDet} theo dòng chi tiết · ${nY} theo cột Y) · Áp dụng cho tất cả:
+            <button type="button" class="btn xs" data-bcsl-pickall="det">Theo dòng chi tiết</button>
+            <button type="button" class="btn xs" data-bcsl-pickall="y">Theo cột Y</button></div>` : ''}
+          <div class="set-tbl-wrap bcsl-tbl-wrap"><table class="data bcsl-tbl"><thead><tr><th>Dòng</th><th>Nhà thầu</th><th>Số HĐ</th><th>Nội dung HĐ</th><th>Lưu ý (vẫn nhập)</th><th style="min-width:300px">Lựa chọn khi nhập</th></tr></thead><tbody>
+          ${warns.length ? warns.map(x => `<tr><td>${x.r}</td><td>${esc(x.ctr)}</td><td>${esc(x.hd)}</td><td>${esc(x.content)}</td><td>${esc(x.issue)}</td><td>${x.mis ? pickHtml(x.mis) : '<span class="muted small">Không cần chọn</span>'}</td></tr>`).join('') : '<tr><td colspan="6" class="muted c" style="padding:18px">Không có</td></tr>'}
+          </tbody></table></div>`;
+        else if (st.tab === 'skip') body = simpleTbl(['Dòng', 'Nhà thầu', 'Nội dung dòng', 'Lý do bỏ qua'], R.skipped.map(x => [x.r, x.ctr, x.lbl, x.why]));
+        else body = simpleTbl(['Tên trong Excel', 'Gộp thành'], R.renames);
+      }
+      const nWrite = diff.add.length + diff.upd.length + diff.del.length;
+      UI.openModal('Nhập Excel Báo cáo sản lượng (BCSL) vào Kho', `
+        <div class="bcsl-wiz">
+          <div class="bcsl-file">📄 <b>${esc(fileName)}</b></div>
+          <div class="bcsl-opts">
+            <label class="fld"><span>Sheet dữ liệu</span><select id="bcslSheet">${wbk.SheetNames.map(n => `<option ${n === st.sheet ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+            <label class="fld"><span>Nhập vào Ban QLDA</span><select id="bcslBoard">${boards.map(b => `<option value="${b.id}" ${Number(b.id) === Number(st.board) ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
+            <label class="fld"><span>Giá trị Thanh Quyết toán lấy theo cột</span><select id="bcslTt">${Object.entries(BCSL_TT_COLS).map(([k, l]) => `<option value="${k}" ${k === st.ttCol ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+          </div>
+          ${st.err ? `<div class="err" style="font-size:13.4px">⚠ ${esc(st.err)}</div>` : `
+          <div class="bcsl-stats">
+            <div class="bcsl-stat"><span>Nhà thầu</span><b>${nCtr}</b></div>
+            <div class="bcsl-stat"><span>Hợp đồng</span><b>${new Set(imp.map(d => d.crow)).size}</b><small>/ ${R.nContracts} trong sheet</small></div>
+            <div class="bcsl-stat"><span>Tài liệu</span><b>${imp.length}</b><small>${cats.map(x => `${x.c}: ${x.n}`).join(' · ')}</small></div>
+            <div class="bcsl-stat"><span>HĐ + Phụ lục (VNĐ)</span><b>${fmtMoney(sumHd)}</b></div>
+            <div class="bcsl-stat"><span>Thanh Quyết toán (VNĐ) · cột ${st.ttCol}</span><b>${fmtMoney(sumTt)}</b></div>
+          </div>
+          <div class="bcsl-diff">So với Kho hiện tại của <b>${esc(boardName(st.board))}</b>: <span class="pill ok">${diff.add.length} mới</span> <span class="pill info">${diff.upd.length} cập nhật</span> <span class="pill">${diff.same.length} không đổi</span> ${diff.del.length ? `<span class="pill crit">${diff.del.length} dòng điều chỉnh cũ sẽ gỡ</span>` : ''} ${misList.length ? `<span class="pill purple" title="Chọn ở tab Lưu ý số liệu hoặc ngay tại dòng Hợp đồng">${misList.length} HĐ lệch tổng: ${nDet} chi tiết · ${nY} cột Y</span>` : ''} ${holds.length ? `<span class="pill warn">${holds.length} HĐ cần xem lại – không nhập</span>` : ''}</div>
+          <div class="bcsl-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="arc-chip ${st.tab === k ? 'on' : ''}" data-bcsl-tab="${k}">${esc(l)}</button>`).join('')}</div>
+          ${body}`}
+          <div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+            <button type="button" class="btn" id="bcslCancel">Đóng</button>
+            <button type="button" class="btn arc" id="bcslOk" ${!R || !nWrite ? 'disabled' : ''}>${diff.add.length + diff.upd.length ? `Nhập ${diff.add.length + diff.upd.length} tài liệu vào Kho` : (diff.del.length ? '' : 'Không có thay đổi')}${diff.del.length ? `${diff.add.length + diff.upd.length ? ' · ' : ''}Gỡ ${diff.del.length} dòng điều chỉnh` : ''}</button>
+          </div>
+        </div>`, { wide: true });
+      const body$ = $('#modalBody');
+      body$.onchange = (e) => {
+        if (e.target.id === 'bcslSheet') { st.sheet = e.target.value; run(); draw(); }
+        else if (e.target.id === 'bcslBoard') { st.board = Number(e.target.value); draw(); }
+        else if (e.target.id === 'bcslTt') { st.ttCol = e.target.value; run(); draw(); }
+      };
+      // Vẽ lại nhưng giữ nguyên vị trí cuộn của bảng
+      const redraw = () => {
+        const w = $('#modalBody .bcsl-tbl-wrap'); const top = w ? w.scrollTop : 0; const mt = $('#modalBody').scrollTop;
+        draw();
+        const w2 = $('#modalBody .bcsl-tbl-wrap'); if (w2) w2.scrollTop = top; $('#modalBody').scrollTop = mt;
+      };
+      body$.onclick = (e) => {
+        const t = e.target.closest('[data-bcsl-tab]');
+        if (t) { st.tab = t.dataset.bcslTab; draw(); return; }
+        const pk = e.target.closest('[data-bcsl-pick]');
+        if (pk) { st.pick[pk.dataset.crow] = pk.dataset.bcslPick; redraw(); return; }
+        const pa = e.target.closest('[data-bcsl-pickall]');
+        if (pa) { misList.forEach(m => { st.pick[m.crow] = pa.dataset.bcslPickall; }); redraw(); return; }
+        if (e.target.closest('#bcslCancel')) { UI.closeModal(); return; }
+        if (e.target.closest('#bcslOk')) {
+          const df = st.diff;
+          UI.openConfirm({
+            title: 'Xác nhận nhập dữ liệu BCSL?',
+            message: `Nhập vào <b>${esc(boardName(st.board))}</b> › Hồ sơ Nhà thầu:<br>• <b>${df.add.length}</b> tài liệu mới<br>• <b>${df.upd.length}</b> tài liệu cập nhật giá trị / ghi chú<br>• Giá trị Thanh Quyết toán theo cột <b>${esc(BCSL_TT_COLS[st.ttCol])}</b>${misList.length ? `<br>• HĐ lệch Tổng HĐ+PL: <b>${st.nDet}</b> theo dòng chi tiết, <b>${st.nY}</b> theo cột Y (thêm dòng điều chỉnh)` : ''}${df.del.length ? `<br>• Gỡ <b>${df.del.length}</b> dòng điều chỉnh cũ` : ''}<br><span class="muted small">Các hợp đồng "Cần xem lại" không được nhập. Vị trí lưu kho, link, file PDF đã nhập tay sẽ được giữ nguyên.</span>`,
+            okText: 'Nhập vào Kho', okClass: 'primary',
+            onConfirm: () => {
+              bcslApply(df, st.board, { file: fileName, sheet: st.sheet, ttCol: st.ttCol, nY: st.nY, nDet: st.nDet });
+              UI.closeModal();
+              S.arcScope = 'ctr';
+              route();
+              toast(`Đã nhập BCSL: ${df.add.length} tài liệu mới, ${df.upd.length} cập nhật`);
+            }
+          });
+        }
+      };
+    };
+    run(); draw();
+  }
+
+  // Xóa dòng Nhà thầu khỏi Kho: gỡ toàn bộ tài liệu lưu kho của Nhà thầu đó (khôi phục được từng tài liệu ở Nhật ký) và ẩn dòng
+  function deleteArchiveCtrRows(keys) {
+    if (!canManageArchive() || !keys || !keys.length) return;
+    const G = archiveGroups();
+    const rows = keys.map(k => G.groups.get(k)).filter(Boolean);
+    if (!rows.length) return;
+    const keyOf = (d) => `${Number(d.board_id)}|${norm(d.contractor || INTERNAL_NO_CTR)}`;
+    const docsOf = (g) => G.allDocs.filter(d => keyOf(d) === g.key);
+    const nDocs = rows.reduce((a, g) => a + docsOf(g).length, 0);
+    const names = rows.slice(0, 6).map(g => `<li><b>${esc(g.name)}</b> · ${docsOf(g).length} tài liệu</li>`).join('') + (rows.length > 6 ? `<li>… và ${rows.length - 6} Nhà thầu khác</li>` : '');
+    UI.openConfirm({
+      title: rows.length > 1 ? `Xóa ${rows.length} dòng Nhà thầu khỏi Kho?` : 'Xóa dòng Nhà thầu khỏi Kho?',
+      message: `<ul style="margin:0 0 8px;padding-left:18px">${names}</ul>
+        Sẽ gỡ <b>${nDocs}</b> tài liệu lưu kho của ${rows.length > 1 ? 'các Nhà thầu này' : 'Nhà thầu này'} và ẩn dòng khỏi bảng.<br>
+        <span class="muted small">Tài khoản Nhà thầu và Hồ sơ giao nhận <b>không</b> bị xóa. Từng tài liệu có thể khôi phục ở Nhật ký hệ thống.</span>`,
+      okText: rows.length > 1 ? `Xóa ${rows.length} dòng` : 'Xóa dòng',
+      okClass: 'danger-solid',
+      onConfirm: () => {
+        const scope = G.scope;
+        if (!Array.isArray(DB.arcHiddenCtrs)) DB.arcHiddenCtrs = [];
+        rows.forEach(g => {
+          const list = docsOf(g);
+          list.forEach(d => removeArchiveDoc(d));
+          const hk = `${scope}|${g.key}`;
+          if (!DB.arcHiddenCtrs.includes(hk)) DB.arcHiddenCtrs.push(hk);
+          addAudit('Kho lưu trữ', 'Xóa dòng Nhà thầu', `${g.name}: gỡ ${list.length} tài liệu khỏi ${ARC_SCOPES[scope] || ARC_SCOPES.ctr}`, null, Number(g.board_id));
+        });
+        S.arcSel = (S.arcSel || []).filter(k => !keys.includes(k));
+        saveDB();
+        route();
+        toast(rows.length > 1 ? `Đã xóa ${rows.length} dòng Nhà thầu khỏi Kho` : `Đã xóa dòng ${rows[0].name} khỏi Kho`);
+      }
+    });
+  }
+
   function renderArchiveView(v) {
     const u = currentUser();
     if (!u) return;
@@ -11981,10 +12473,15 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
     if (!isCtr && !internal) stats.push({ lbl: 'HS chờ lưu kho', val: pendingAll.length, u: 'Hồ sơ', color: '#dc2626', urgent: canMng && pendingAll.length > 0, pend: pendingAll.length > 0 && !hasFlt });
 
     // Mỗi Nhà thầu 1 dòng; bấm vào mở cửa sổ chi tiết
+    if (!Array.isArray(S.arcSel)) S.arcSel = [];
+    S.arcSel = S.arcSel.filter(k => glist.some(g => g.key === k));
+    const selSet = new Set(S.arcSel);
+    const allSel = glist.length > 0 && glist.every(g => selSet.has(g.key));
     const ctrRow = (g, i) => {
       const t = arcTotals(g.docs);
       const sub = arcCtrSub(g, false);
-      return `<tr class="arc-ctr-row ${g.pending.length && !isCtr ? 'has-pend' : ''} ${g.docs.length ? '' : 'no-doc'}" data-ad-open="${esc(g.key)}" tabindex="0" title="Bấm để mở chi tiết Hợp đồng & tài liệu của ${esc(g.name)}">
+      return `<tr class="arc-ctr-row ${g.pending.length && !isCtr ? 'has-pend' : ''} ${g.docs.length ? '' : 'no-doc'} ${selSet.has(g.key) ? 'arc-sel-on' : ''}" data-ad-open="${esc(g.key)}" tabindex="0" title="Bấm để mở chi tiết Hợp đồng & tài liệu của ${esc(g.name)}">
+        ${canMng ? `<td class="c c-sel"><input type="checkbox" data-arc-sel="${esc(g.key)}" ${selSet.has(g.key) ? 'checked' : ''} aria-label="Chọn ${esc(g.name)}"></td>` : ''}
         <td class="c c-stt">${i + 1}</td>
         <td class="arc-ctr-cell c-name"><span class="arc-ctr-txt"><b class="arc-ctr-link">${esc(g.name)}</b>${sub ? `<span class="arc-ctr-sub">${sub}</span>` : ''}</span></td>
         ${showBoard ? `<td class="c-board">${esc(boardName(g.board_id))}</td>` : ''}
@@ -11993,10 +12490,11 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         ${isCtr || internal ? '' : `<td class="c c-pend">${g.pending.length ? `<span class="pill warn">${g.pending.length} HS chờ</span>` : '<span class="muted">—</span>'}</td>`}
         <td class="num c-amt"><span class="m-lbl">HĐ + Phụ lục: </span>${t.hd ? `<span class="arc-amt">${fmtMoney(t.hd)}</span>` : '<span class="muted">—</span>'}</td>
         <td class="num c-amt tt"><span class="m-lbl">Thanh Quyết toán: </span>${t.tt ? `<span class="arc-amt">${fmtMoney(t.tt)}</span>` : '<span class="muted">—</span>'}</td>
+        ${canMng ? `<td class="c c-del"><button type="button" class="arc-del-btn" data-arc-del="${esc(g.key)}" title="Xóa dòng ${esc(g.name)} khỏi Kho" aria-label="Xóa dòng ${esc(g.name)}">🗑</button></td>` : ''}
         <td class="c c-go" aria-hidden="true">›</td>
       </tr>`;
     };
-    const colCount = 7 + (showBoard ? 1 : 0) + (isCtr || internal ? 0 : 1);
+    const colCount = 7 + (showBoard ? 1 : 0) + (isCtr || internal ? 0 : 1) + (canMng ? 2 : 0);
 
     v.innerHTML = `
       <div class="ho-head">
@@ -12010,6 +12508,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         </div>
         <div class="ho-head-acts">
           <button type="button" class="btn desk-only" id="arcExpBtn">Xuất Excel Kho lưu trữ</button>
+          ${canMng && !internal ? '<button type="button" class="btn" id="arcBcslBtn" title="Nhập Hợp đồng, Phụ lục, Thanh Quyết toán từ file Excel Báo cáo sản lượng">⇪ Nhập từ Excel BCSL</button>' : ''}
           ${canMng ? `<button type="button" class="btn arc" id="arcAddBtn">+ Thêm ${internal ? 'Hồ sơ nội bộ' : 'tài liệu vào kho'}</button>` : ''}
         </div>
       </div>
@@ -12032,20 +12531,21 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       </div>
       ${pendOnly ? `<div class="arc-pend-note">Đang chỉ hiện <b>${glist.length}</b> Nhà thầu có Hồ sơ đã Hoàn thành chờ lưu kho · <button type="button" class="btn xs" id="arcPendOff">Hiện tất cả</button></div>` : ''}
       <div class="arc-hint">Bấm vào một Nhà thầu để xem Hợp đồng &amp; tài liệu lưu kho</div>
+      ${canMng && S.arcSel.length ? `<div class="arc-bulk-bar">Đã chọn <b>${S.arcSel.length}</b> dòng · <button type="button" class="btn xs danger-solid" id="arcBulkDel">🗑 Xóa ${S.arcSel.length} dòng đã chọn</button> <button type="button" class="btn xs" id="arcSelClr">Bỏ chọn</button></div>` : ''}
 
       <div class="set-tbl-wrap arc-ctr-wrap">
         <table class="data arc-ctr-tbl">
           <thead><tr>
-            <th class="c c-stt" style="width:52px">STT</th><th>Nhà thầu</th>${showBoard ? '<th>Ban QLDA</th>' : ''}
+            ${canMng ? `<th class="c c-sel"><input type="checkbox" id="arcSelAll" ${allSel ? 'checked' : ''} title="Chọn tất cả" aria-label="Chọn tất cả"></th>` : ''}<th class="c c-stt" style="width:52px">STT</th><th>Nhà thầu</th>${showBoard ? '<th>Ban QLDA</th>' : ''}
             <th class="c">Hợp đồng</th><th class="c">Tài liệu</th>${isCtr || internal ? '' : '<th class="c">Chờ lưu kho</th>'}
-            <th class="num">HĐ + Phụ lục (VNĐ)</th><th class="num">Thanh Quyết toán (VNĐ)</th><th class="c-go"></th>
+            <th class="num">HĐ + Phụ lục (VNĐ)</th><th class="num">Thanh Quyết toán (VNĐ)</th>${canMng ? '<th class="c c-del"></th>' : ''}<th class="c-go"></th>
           </tr></thead>
           <tbody>
             ${glist.length ? glist.map(ctrRow).join('') : `<tr><td colspan="${colCount}" class="muted c" style="padding:26px">${hasFlt ? 'Không có tài liệu lưu kho nào phù hợp với bộ lọc.' : (internal ? `Chưa có Hồ sơ nội bộ nào.${canMng ? ' Bấm "+ Thêm Hồ sơ nội bộ" để bắt đầu.' : ''}` : 'Kho lưu trữ chưa có Nhà thầu / tài liệu nào.')}</td></tr>`}
           </tbody>
           ${glist.length ? `<tfoot><tr>
-            <td colspan="${colCount - 3}"><b>Tổng (${glist.length} Nhà thầu · ${docs.length} tài liệu${hasFlt ? ' theo bộ lọc' : ''})</b></td>
-            <td class="num"><span class="m-lbl">HĐ + Phụ lục: </span><b>${fmtMoney(tot.hd)}</b></td><td class="num"><span class="m-lbl">Thanh Quyết toán: </span><b>${fmtMoney(tot.tt)}</b></td><td></td>
+            <td colspan="${colCount - 4 - (canMng ? 1 : 0)}"><b>Tổng (${glist.length} Nhà thầu · ${docs.length} tài liệu${hasFlt ? ' theo bộ lọc' : ''})</b></td><td class="c-stt"></td>
+            <td class="num"><span class="m-lbl">HĐ + Phụ lục: </span><b>${fmtMoney(tot.hd)}</b></td><td class="num"><span class="m-lbl">Thanh Quyết toán: </span><b>${fmtMoney(tot.tt)}</b></td>${canMng ? '<td></td>' : ''}<td></td>
           </tr></tfoot>` : ''}
         </table>
       </div>`;
@@ -12059,11 +12559,27 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
       const chip = e.target.closest('[data-arc-cat]');
       if (chip && v.contains(chip)) { F.cat = chip.dataset.arcCat || ''; refresh(); return; }
       if (e.target.closest('#arcPendStat,#arcPendOff')) { togglePend(); return; }
+      if (canMng) {
+        const selAll = e.target.closest('#arcSelAll');
+        if (selAll) { S.arcSel = selAll.checked ? glist.map(g => g.key) : []; refresh(); return; }
+        const sel = e.target.closest('[data-arc-sel]');
+        if (sel) {
+          const k = sel.dataset.arcSel;
+          S.arcSel = sel.checked ? Array.from(new Set(S.arcSel.concat([k]))) : S.arcSel.filter(x => x !== k);
+          refresh(); return;
+        }
+        if (e.target.closest('td.c-sel')) return;
+        const del = e.target.closest('[data-arc-del]');
+        if (del) { deleteArchiveCtrRows([del.dataset.arcDel]); return; }
+        if (e.target.closest('#arcBulkDel')) { deleteArchiveCtrRows(S.arcSel.slice()); return; }
+        if (e.target.closest('#arcSelClr')) { S.arcSel = []; refresh(); return; }
+      }
       const el = e.target.closest('[data-ad-open]');
       if (el && v.contains(el)) openRow(el);
     };
     v.onkeydown = (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-arc-sel],#arcSelAll,[data-arc-del],#arcBulkDel,#arcSelClr')) return;
       if (e.target.closest('#arcPendStat')) { e.preventDefault(); togglePend(); return; }
       const el = e.target.closest('[data-ad-open]');
       if (el && v.contains(el)) { e.preventDefault(); openRow(el); }
@@ -12081,6 +12597,7 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
       }, 350);
     };
+    if ($('#arcBcslBtn', v)) $('#arcBcslBtn', v).onclick = () => openBcslImport();
     if ($('#arcClr', v)) $('#arcClr', v).onclick = () => { S.arcFlt = emptyArcFilters(); S.arcPendOnly = false; refresh(); };
     // Thêm xong mở luôn cửa sổ Nhà thầu vừa lưu
     if ($('#arcAddBtn', v)) {
@@ -12419,6 +12936,17 @@ body.dark .modal-head h3 .modal-sub b { color: #93c5fd; }
         if (currentUser()) showApp(); else showLogin();
         return;
       }
+
+      // Dò máy chủ API: nơi chỉ phục vụ file tĩnh (/api/* trả 404 hoặc trả về HTML) → chuyển sang chế độ cục bộ.
+      // Máy chủ tạm mất kết nối (lỗi mạng) thì KHÔNG chuyển, để tránh nhập nhầm dữ liệu vào trình duyệt.
+      if (!LOCAL_API) {
+        try {
+          const pr = await rawFetch('/api/public/boards', { credentials: 'same-origin' });
+          const ct = pr.headers.get('content-type') || '';
+          if (pr.status === 404 || pr.status === 405 || (pr.ok && !/json/i.test(ct))) LOCAL_API = true;
+        } catch (_) {}
+      }
+      if (LOCAL_API) showLocalBadge();
 
       // Chế độ chạy trên máy chủ: dữ liệu và xác thực đều ở máy chủ
       DB = { boards: [], users: [], contractors: [], records: [], archives: [], audit: [], chats: { msgs: [], reads: {}, groups: [] }, nextId: 1000 };
