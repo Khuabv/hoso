@@ -4585,6 +4585,105 @@ body.dark .bi-tag.fill, body.dark .bi-src.add { background: rgba(14, 165, 233, .
 .bi-live { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--good-t); white-space: nowrap; transition: opacity .2s; }
 .bi-live.pulse { animation: biPulse .9s ease; }
 @keyframes biPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+/* ===== XUẤT EXCEL: CHỌN MẪU / TUẦN / DỮ LIỆU ===== */
+.bx-wrap { gap: 10px; }
+.bx-sec { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.bx-h { font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.bx-hint { font-weight: 400; color: var(--ink3); font-size: 11.5px; margin-left: 6px; }
+.bx-fmt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bx-opt { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--surface); }
+.bx-opt:has(input:checked) { border-color: #93c5fd; background: color-mix(in srgb, var(--brand-l) 45%, var(--surface)); }
+.bx-opt input { margin-top: 2px; accent-color: var(--brand); }
+.bx-opt b { display: block; font-size: 13px; font-weight: 600; }
+.bx-opt small { display: block; font-size: 11.5px; color: var(--ink3); line-height: 1.35; margin-top: 1px; }
+.bx-wks { max-height: 92px; overflow-y: auto; }
+.bx-list { max-height: min(40vh, 400px); }
+.bx-row { cursor: pointer; }
+@media (max-width: 760px) { .bx-fmt { grid-template-columns: 1fr; } .bx-wks { max-height: 120px; } }
+/* ===== CHECK LIST TQT · BÁO CÁO THẨM ĐỊNH ===== */
+.cl-ov { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; background: #e9edf2; }
+body.dark .cl-ov { background: #10151c; }
+.cl-bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.cl-bar-t { flex: 1; min-width: 180px; display: flex; flex-direction: column; line-height: 1.25; }
+.cl-bar-t b { font-size: 14px; font-weight: 600; color: var(--brand-d); }
+.cl-bar-t span { font-size: 12px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+.cl-typebtn b { font-weight: 600; color: var(--brand-d); }
+.cl-saved { font-size: 12px; color: var(--ink3); white-space: nowrap; }
+.cl-body { flex: 1; overflow: auto; padding: 18px 12px 60px; }
+.cl-doc { max-width: 900px; margin: 0 auto; background: #fff; color: #000; padding: 26px 34px 40px; box-shadow: 0 2px 14px rgba(15, 23, 42, .12); font-family: "Times New Roman", Times, serif; font-size: 14.5px; line-height: 1.4; }
+.cl-doc p { margin: 3px 0; }
+.cl-hd { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; text-align: center; }
+.cl-hd > div { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.cl-hd b { font-weight: 700; } .cl-hd b.sm { font-size: 13px; }
+.cl-hd .red { color: #dc2626; }
+.cl-hd i { align-self: flex-end; margin-top: 4px; }
+.cl-title { text-align: center; font-size: 20px; font-weight: 700; margin: 14px 0 0; font-family: inherit; }
+.cl-sub { text-align: center; font-weight: 700; font-style: italic; margin-bottom: 10px; }
+.cl-sec { font-weight: 700; margin: 10px 0 4px; }
+.cl-b { font-weight: 700; } .cl-mt { margin-top: 14px !important; } .cl-it { font-style: italic; }
+.cl-info { display: flex; flex-direction: column; gap: 2px; }
+.cl-info label, .cl-opt { display: grid; grid-template-columns: 260px 10px 1fr auto; align-items: center; gap: 4px; }
+.cl-info small { font-size: 13px; }
+.cl-opt { grid-template-columns: 260px 10px repeat(4, auto) 1fr; justify-items: start; }
+.cl-in { font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 1px dashed transparent; padding: 1px 3px; min-width: 0; width: 100%; border-radius: 3px; }
+.cl-in:hover:not(:disabled), .cl-ta:hover:not(:disabled) { background: #fef9c3; border-bottom-color: #ca8a04; }
+.cl-in:focus, .cl-ta:focus { outline: none; background: #fef3c7; border-bottom: 1px solid #ca8a04; }
+.cl-so { width: 3.2em; color: #dc2626; text-align: right; } .cl-sfx { width: 11em; color: #dc2626; }
+.cl-date { width: auto; font-style: italic; }
+.cl-num { text-align: right; }
+.cl-dvt { width: 3.4em; text-align: center; font-weight: 700; }
+.cl-wide { width: 100%; }
+.cl-chk { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; font: inherit; color: inherit; padding: 2px 8px 2px 2px; cursor: pointer; border-radius: 5px; }
+.cl-chk:hover:not(:disabled) { background: #fef9c3; }
+.cl-chk:disabled { cursor: default; }
+.cl-box { width: 15px; height: 15px; border: 1.5px solid #111; display: inline-grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; background: #fff; }
+.cl-box.on { background: #111; color: #fff; }
+.cl-chk.big .cl-box { width: 18px; height: 18px; font-size: 14px; }
+.cl-tools { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-family: var(--font, system-ui); }
+.cl-cnt { font-size: 12px; color: #64748b; margin-left: auto; }
+.cl-tbl { width: 100%; border-collapse: collapse; margin: 6px 0; table-layout: fixed; }
+.cl-tbl th, .cl-tbl td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; }
+.cl-tbl th { font-weight: 700; text-align: center; }
+.cl-tbl .cl-idx td { font-size: 11px; text-align: center; padding: 1px; }
+.cl-tbl td.c { text-align: center; } .cl-tbl td.r { text-align: right; }
+.cl-tbl tr.k-s td, .cl-tbl tr.k-g td { font-weight: 700; }
+.cl-tbl tr.k-s .cl-ta, .cl-tbl tr.k-g .cl-ta { font-weight: 700; }
+.cl-ta { font: inherit; color: inherit; width: 100%; min-height: 0; border: 0; background: transparent; resize: none; padding: 1px 3px; overflow: hidden; display: block; border-radius: 3px; }
+.cl-tbl .cl-act, .cl-tbl th.cl-act { width: 46px; border: 0 !important; padding: 0 0 0 4px; white-space: nowrap; }
+.cl-add, .cl-del { width: 19px; height: 19px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; opacity: 0; transition: opacity .12s; padding: 0; }
+.cl-del { color: #dc2626; border-color: #fecaca; margin-left: 3px; } .cl-add { color: #1d4ed8; }
+.cl-tbl tr:hover .cl-add, .cl-tbl tr:hover .cl-del, .cl-add:focus, .cl-del:focus { opacity: 1; }
+.cl-v2 .cl-in { text-align: right; } .cl-v2 .cl-f { text-align: right; font-size: 13px; }
+.cl-yk { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #000; }
+.cl-yk label { display: flex; flex-direction: column; padding: 4px 6px; } .cl-yk label + label { border-left: 1px solid #000; }
+.cl-yk b { text-align: center; } .cl-yk .cl-ta { font-style: italic; min-height: 2.8em; }
+.cl-kl { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; align-items: start; margin-top: 6px; }
+.cl-kl-l { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-left: 30px; }
+.cl-kl-t td { padding: 6px; }
+.cl-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 50px 20px; text-align: center; margin-top: 22px; }
+.cl-sign > div { display: flex; flex-direction: column; align-items: center; gap: 46px; } .cl-sign .full { grid-column: 1 / 2; }
+.cl-name { text-align: center; font-weight: 700; max-width: 260px; }
+.cl-pick-ov { position: fixed; inset: 0; z-index: 140; background: rgba(15, 23, 42, .35); display: grid; place-items: center; padding: 16px; }
+.cl-pick { width: min(320px, 100%); max-height: min(86vh, 760px); display: flex; flex-direction: column; background: #fff; border-radius: 12px; box-shadow: 0 18px 50px rgba(15, 23, 42, .3); overflow: hidden; }
+.cl-pick-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; }
+.cl-pick-h b { font-size: 15px; font-weight: 600; color: #0f172a; }
+.cl-x { border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: #64748b; }
+.cl-pick-list { overflow-y: auto; padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.cl-type { text-align: left; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font: 14px/1.2 "Segoe UI", system-ui, sans-serif; color: #111; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-type:hover { background: #eff6ff; border-color: #93c5fd; }
+.cl-type.cur { background: #bdd7ee; border-color: #6b9ccf; }
+.set-clp { border: 0; cursor: pointer; font: inherit; }
+@media (max-width: 760px) {
+  .cl-doc { padding: 14px 10px 30px; font-size: 13.5px; }
+  .cl-hd { grid-template-columns: 1fr; }
+  .cl-info label, .cl-opt { grid-template-columns: 1fr; gap: 0; }
+  .cl-info em, .cl-opt em { display: none; }
+  .cl-opt { display: flex; flex-wrap: wrap; }
+  .cl-yk, .cl-kl, .cl-sign { grid-template-columns: 1fr; }
+  .cl-tbl th, .cl-tbl td { padding: 2px 3px; }
+  .cl-add, .cl-del { opacity: 1; }
+  .cl-bar-t span { max-width: 80vw; }
+}
 /* ===== MENU CHỌN BAN QLDA (thay danh sách mặc định của trình duyệt, đồng bộ giao diện) ===== */
 .bs-menu { position: fixed; z-index: 400; min-width: 220px; max-width: min(340px, calc(100vw - 16px)); max-height: min(60vh, 420px); overflow-y: auto;
   padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md);
@@ -4793,6 +4892,9 @@ th { font-weight: 600; }
 <div id="toast" class="toast hidden"></div>
 
 <script async src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script type="text/plain" id="tqtTpl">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</script>
+<script type="application/json" id="tqtCl">{"types":[{"n":"01. Tư vấn khảo sát","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm trách nhiệm nghề nghiệp) (nếu có )"],["i","Đề cương khảo sát hoặc Nhiệm vụ khảo sát được đại diện Chủ đầu tư phê duyệt"],["i","Hồ sơ năng lực của các cán bộ chủ trì, cán bộ tham gia Khảo sát & các quyết định của Nhà thầu"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới, ATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Biên bản bàn giao mặt bằng, mốc toạ độ"],["s","Hồ sơ chất lượng","III"],["i","Các giấy tờ đăng ký, đăng kiểm & hiệu chỉnh thiết bị có thời hạn xác định"],["i","Các kết quả thí nghiệm tại hiện trường"],["i","Biên bản bàn giao mốc trắc địa đã thi công"],["i","Biên bản nghiệm thu công tác đo đạc lập bản đồ địa hình"],["i","Biên bản xác nhận ranh giới thực hiện khảo sát đo đạc lập bản đồ địa hình"],["i","Nhật ký khảo sát"],["i","Các kết quả thí nghiệm trong phòng thí nghiệm"],["i","Bình đồ, bản vẽ địa hình, sơ đồ lưới đường chuyền, bản vẽ thể hiện mốc đã thực hiện (đối với khảo sát địa hình)"],["i","Bản vẽ hình trụ lỗ khoan thể hiện địa chất các tầng, cote, chiều dài lỗ khoan & Bản vẽ mặt cắt địa chất (đối với khảo sát địa chất)"],["i","Biên bản nghiệm thu hồ sơ báo cáo kết quả khảo sát"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Biên bản nghiệm thu hoàn thành công tác tư vấn"],["i","Các tài liệu, các thông báo/quyết định phạt vi phạm, quyết định hủy phạt của Nhà thầu; các báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"02. Tư vấn thiết kế","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm trách nhiệm nghề nghiệp) (nếu có )"],["i","Báo cáo kết quả thẩm định của Chủ đầu tư/Cơ quan Nhà nước có thẩm quyền (nếu có)"],["i","Hồ sơ năng lực của các cán bộ chủ trì, cán bộ tham gia thiết kế & các quyết định của Nhà thầu"],["i","Nhiệm vụ thiết kế hoặc phương án thiết kế được đại diện Chủ đầu tư phê duyệt"],["i","Tờ trình phê duyệt hoặc kết quả lựa chọn nhà thầu"],["s","Hồ sơ chất lượng","III"],["i","Hồ sơ thiết kế, dự toán (nếu có) đã được thẩm định/duyệt"],["i","Biên bản nghiệm thu Hồ sơ thiết kế (nếu rõ giai đoạn thiết kế)"],["i","Biên bản bàn giao Hồ sơ thiết kế (nêu rõ giai đoạn thiết kế)"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Biên bản nghiệm thu hoàn thành công tác tư vấn"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"03. Tư vấn giám sát","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm trách nhiệm nghề nghiệp) (nếu có )"],["i","Đề cương giám sát hoặc nhiệm vụ giám sát được đại diện chủ đầu tư phê duyệt (đối với tư vấn GS)."],["i","Hồ sơ năng lực tư vấn trưởng & các tư vấn viên"],["i","Các quyết định thành lập đoàn tư vấn của Nhà thầu và các quyết định khác của Nhà thầu"],["s","Hồ sơ chất lượng","III"],["i","Nhật ký Giám sát"],["i","Các Báo cáo giám sát định kỳ"],["i","Biên bản nghiệm thu công tác Giám sát"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Biên bản nghiệm thu hoàn thành công tác tư vấn"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"04. Tư vấn BCGS môi trường","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm trách nhiệm nghề nghiệp) (nếu có )"],["i","Hồ sơ năng lực tư đơn vị tư vấn"],["s","Hồ sơ chất lượng","III"],["i","Nhật ký giám sát"],["i","Báo cáo giám sát môi trường, được các cấp có thẩm quyền chấp thuận"],["i","Biên bản nghiệm thu công việc"],["i","Biên bản nghiệm thu hoàn thành"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Biên bản nghiệm thu hoàn thành công tác tư vấn"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"05. Tư vấn dịch vụ quốc tế","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm trách nhiệm nghề nghiệp) (nếu có )"],["i","Đề cương giám sát hoặc nhiệm vụ giám sát được đại diện chủ đầu tư phê duyệt (đối với tư vấn GS)."],["i","Hồ sơ năng lực tư vấn trưởng & các tư vấn viên"],["s","Hồ sơ chất lượng","III"],["i","Nhật ký Giám sát"],["i","Bảng chấm công"],["i","Các Báo cáo giám sát định kỳ"],["i","Biên bản nghiệm thu công tác Giám sát"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Biên bản nghiệm thu hoàn thành công tác tư vấn"],["i","Các tài liệu, các thông báo/quyết định phạt vi phạm, quyết định hủy phạt của Nhà thầu; các báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"06. San nền","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ, vật tư cát, đá, sắt, thép, xi măng…"],["i","Các kết quả kiểm tra, thí nghiệm vật liệu đầu vào"],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Các biên bản nghiệm thu vật liệu đầu vào"],["i","Các biên bản lấy mẫu thí nghiệm"],["i","Các kết quả thí nghiệm độ chặt"],["i","Các kết quả thiết kế cấp phối; độ chặt…"],["i","Các kết quả quan trắc lún, biến dạng,…"],["i","Biên bản kiểm tra cao độ đường đen, đường đỏ"],["i","Hồ sơ mỏ vật liệu"],["i","Bản vẽ hoàn công"],["i","Các phiếu yêu cầu nghiệm thu"],["i","Các biên bản nghiệm thu công việc xây dựng"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"07. Giao thông","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ, vật tư cát, đá, sắt, thép, xi măng…"],["i","Các kết quả kiểm tra, thí nghiệm vật liệu đầu vào"],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Các biên bản nghiệm thu vật liệu đầu vào"],["i","Các biên bản lấy mẫu thí nghiệm"],["i","Các kết quả thí nghiệm độ chặt"],["i","Các kết quả thiết kế cấp phối; độ chặt…"],["i","Các kết quả quan trắc lún, biến dạng,…"],["i","Biên bản kiểm tra cao độ đường đen, đường đỏ"],["i","Bản vẽ hoàn công"],["i","Các phiếu yêu cầu nghiệm thu"],["i","Các biên bản nghiệm thu công việc xây dựng"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"08. Phần thô","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ, vật tư cát, đá, sắt, thép, xi măng…"],["i","Các kết quả kiểm tra, thí nghiệm vật liệu đầu vào"],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Các biên bản nghiệm thu vật liệu đầu vào"],["i","Các biên bản lấy mẫu thí nghiệm"],["i","Các kết quả thiết kế cấp phối; thí nghiệm…"],["i","Các kết quả quan trắc lún, biến dạng,…"],["i","Bản vẽ hoàn công"],["i","Các phiếu yêu cầu nghiệm thu"],["i","Các biên bản nghiệm thu công việc xây dựng"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"09. Hoàn thiện","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ vật tư"],["i","Các kết quả kiểm tra, thí nghiệm vật liệu đầu vào"],["i","Nhật ký thi công"],["i","Các biên bản nghiệm thu vật liệu đầu vào"],["i","Các biên bản lấy mẫu thí nghiệm"],["i","Các kết quả thiết kế cấp phối"],["i","Bản vẽ hoàn công"],["i","Các phiếu yêu cầu nghiệm thu"],["i","Các biên bản nghiệm thu công việc xây dựng"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"10. Thuê máy thi công","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Các Chứng nhận vận hành máy móc, thiết bị"],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Hồ sơ năng lực nhà thầu Tư vấn giám sát"],["s","Hồ sơ chất lượng","III"],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Nhật ký ca máy"],["i","Các biên bản nghiệm thu công việc"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"11. Nhân công","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["s","Hồ sơ chất lượng","III"],["i","Phiếu giao việc/Biên bản khoán công"],["i","Nhật ký công việc"],["i","Bảng chấm công (bằng tay hoặc máy chấm công)"],["i","Đăng ký tăng ca làm thêm ngoài giờ (nếu có);"],["i","Biên bản nghiệm thu công việc"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"12. Cung cấp vận chuyển đất","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Các Chứng nhận vận hành máy móc, thiết bị"],["i","Giấy phép khai thác khoáng sản"],["i","Hồ sơ mỏ (nếu có)"],["s","Hồ sơ chất lượng","III"],["i","Nhật ký thi công"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy"],["i","Biên bản kiểm tra kích thước thùng xe"],["i","Phiếu đo, đếm khối lượng vận chuyển"],["i","Các thí nghiệm kiểm tra hàm lượng đất, cát, đá..."],["i","Biên bản nghiệm thu công việc"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"13. PCCC","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ,vận đơn, Packing list đối với vật tư & thiết bị nhập khẩu; Tờ khai hải quan (nếu yêu cầu bắt buộc); các giấy tờ đăng ký chứng nhận hợp chuẩn hoặc hợp quy;..."],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Bản vẽ hoàn công"],["i","Các biên bản nghiệm thu vật tư (thiết bị đầu vào gồm ống thép, đầu báo, máy bơm chữa cháy, tủ báo cháy...)"],["i","Các biên bản nghiệm thu công việc (gồm ống thép, đầu báo, máy bơm chữa cháy, tủ báo cháy...)"],["i","Biên bản nghiệm thu lắp đặt tĩnh thiết bị"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động có tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động có tải (tùy theo loại TB)"],["i","Biên bản kiểm định thiết bị PCCC do Cơ quan PCCC cấp"],["i","Biên bản cấp Giấy phép phòng cháy chữa"],["i","Biên bản nghiệm thu thử áp lực đường ống/hệ thống"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"14. Điều hòa không khí","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ,vận đơn, Packing list đối với vật tư & thiết bị nhập khẩu; Tờ khai hải quan (nếu yêu cầu bắt buộc); các giấy tờ đăng ký chứng nhận hợp chuẩn hoặc hợp quy;..."],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Bản vẽ hoàn công"],["i","Các biên bản nghiệm thu vật tư (thiết bị đầu vào gồm ống đồng, ống cách nhiệt, máy ĐHKK, quạt thông gió, cáp điện, tủ điện…)"],["i","Các biên bản nghiệm thu công việc (gồm máy ĐHKK, quạt, tủ điện…)"],["i","Biên bản nghiệm thu lắp đặt tĩnh thiết bị"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động có tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động có tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thử áp lực đường ống/hệ thống (nếu có)"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"15. Chống sét","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ,vận đơn, Packing list đối với vật tư & thiết bị nhập khẩu; Tờ khai hải quan (nếu yêu cầu bắt buộc); các giấy tờ đăng ký chứng nhận hợp chuẩn hoặc hợp quy;..."],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Bản vẽ hoàn công"],["i","Các biên bản nghiệm thu vật tư (thiết bị đầu vào gồm kim thu sét, cọc tiếp địa, dây cáp đồng trần và phụ kiện ….)"],["i","Các biên bản nghiệm thu công việc"],["i","Kết quả đo điện trở hệ thống tiếp địa"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"16. Điện điện nhẹ","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ,vận đơn, Packing list đối với vật tư & thiết bị nhập khẩu; Tờ khai hải quan (nếu yêu cầu bắt buộc); các giấy tờ đăng ký chứng nhận hợp chuẩn hoặc hợp quy;..."],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Bản vẽ hoàn công"],["i","Các biên bản nghiệm thu vật tư (thiết bị đầu vào gồm ống điện, cáp điện, đèn, công tắc ổ cắm, MBA, tủ trung thế, hệ thống điện nhẹ, phụ kiện….)"],["i","Các biên bản nghiệm thu công việc (Hệ thống chiếu sáng, công tắc ổ cắm, âm thanh, camera, mạng, điện thoại….)"],["i","Biên bản nghiệm thu lắp đặt tĩnh thiết bị"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động có tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động có tải (tùy theo loại TB)"],["i","Các biên bản nghiệm thu công việc đóng điện đối với phần điện trung thế + Máy biến áp"],["i","Kết quả đo điện trở tiếp địa nối đất (tủ điện, MBA)"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"17. Cấp thoát nước","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng ( bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới\nATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["i","Chứng chỉ hành nghề của các thành viên thuộc ban chỉ huy thuộc nhà thầu (nếu có)"],["g","Pháp lý của nhà thầu Thí nghiệm"],["i","Hồ sơ năng lực của các nhà thầu thí nghiệm"],["i","Quyết định công nhận năng lực phòng thí nghiệm của Bộ xây dựng"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu vật liệu và phê duyệt mẫu vật liệu"],["i","Các giấy tờ xuất xứ, xuất xưởng; các CO, CQ,vận đơn, Packing list đối với vật tư & thiết bị nhập khẩu; Tờ khai hải quan (nếu yêu cầu bắt buộc); các giấy tờ đăng ký chứng nhận hợp chuẩn hoặc hợp quy;..."],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường"],["i","Các catalog vật liệu, thiết bị hoặc hướng dẫn vận hành thiết bị lắp đặt cho công trình"],["i","Nhật ký thi công"],["i","Bản vẽ hoàn công"],["i","Các biên bản nghiệm thu vật tư (thiết bị đầu vào gồm thiết bị vệ sinh, ống cấp thoát nước, phụ kiện….)"],["i","Các biên bản nghiệm thu công việc"],["i","Biên bản nghiệm thu lắp đặt tĩnh thiết bị"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động không tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử đơn động có tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thiết bị chạy thử liên động có tải (tùy theo loại TB)"],["i","Biên bản nghiệm thu thử áp lực đường ống/hệ thống"],["i","Biên bản nghiệm thu hoàn thành bộ phận công trình, giai đoạn thi công xây dựng"],["i","Biên bản nghiệm thu hoàn thành, bàn giao hạng mục công trình hoặc công trình đưa vào sử dụng"],["i","Các tài liệu, báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"18. Cây xanh","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["i","Các hợp đồng bảo hiểm theo quy định của hợp đồng (bảo hiểm bên thứ ba, bảo hiểm tai nạn cho người lao động,bảo hiểm máy móc, vật tư,…) (nếu có )"],["i","Biện pháp tổ chức thi công được duyệt (Gồm có: biện pháp tổ chức thi công, sơ đồ tổ chức công trường & bảng đệ trình nhân sự nhà thầu tại công trường, biểu đồ nhân lực, biểu đồ sử dụng máy móc thiết bị..)"],["i","Kế hoạch phân chia giai đoạn thi công được BQLDA duyệt (nếu phạm vi thi công lớn)"],["i","Sơ đồ ban chỉ huy công trường"],["i","Quyết định thành lập BCH công trường, bảng phân công nhiệm vụ, trách nhiệm cán bộ Nhà thầu"],["i","Quyết định thành lập Ban ATVSLĐ, mạng lưới"],["i","ATV, cán bộ phụ trách ATVSLĐ của Nhà thầu"],["i","Bảng cam kết thực hiện quy định ATLĐ Nhà thầu & Bảng danh sách công nhân đã được huấn luyện về ATLĐ"],["i","Bản vẽ biện pháp thi công & thuyết minh (nếu yêu cầu bắt buộc) được Chủ đầu tư phê duyệt."],["i","Biên bản bàn giao mặt bằng, mốc tọa độ (kèm theo bản vẽ và vị trí mốc toạ độ)."],["i","Thông báo khởi công (nếu có)"],["i","Giấy kiểm định kỹ thuật an toàn đối với các loại máy, thiết bị, vật tư có yêu cầu nghiêm ngặt về an toàn lao động (nếu có)"],["i","Các hợp đồng thầu phụ; Các hóa đơn vật tư thiết bị; Các giấy tờ đăng ký, chứng nhận bảo hiểm; Các chứng nhận bảo lãnh của ngân hàng, tổ chức tín dụng & các giấy tờ của cơ quan hữu quan khác(nếu có)."],["i","Các Biên bản hiện trường & các Biên bản xử lý kỹ thuật (nếu có)."],["i","Tiến độ thi công"],["s","Hồ sơ chất lượng","III"],["i","Trình mẫu cây và phê duyệt mẫu vật tư phân bón, thuốc…"],["i","Các giấy tờ xuất xứ chứng minh nguồn gốc cây; các CO, CQ, vật tư phân bón, thuốc…"],["i","Các phiếu kiểm định & hiệu chỉnh máy móc, thiết bị đưa vào công trường để trồng cây (nếu có)"],["i","Nhật ký thi công"],["i","Bản vẽ hoàn công"],["i","Các phiếu yêu cầu nghiệm thu"],["i","Các biên bản nghiệm thu công việc trồng cây"],["i","Biên bản nghiệm thu hoàn thành bộ phận, phạm vi trồng cây, giai đoạn thi công"],["i","Biên bản nghiệm thu hoàn thành, bàn giao cây xanh"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Các tài liệu, các thông báo/quyết định phạt vi phạm, quyết định hủy phạt của Nhà thầu; các báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]},{"n":"19. Khác","rows":[["s","Hồ sơ thanh toán","I"],["i","Công văn đề nghị thanh toán"],["i","Các bảng tính giá trị, khối lượng, đo bóc đề nghị thanh toán trong và ngoài hợp đồng"],["i","Hồ sơ A cấp (nếu có)"],["s","Hồ sơ pháp lý","II"],["g","Pháp lý của Nhà thầu"],["i","Hợp đồng và các phụ lục hợp đồng"],["i","Biên bản thanh lý hợp đồng"],["s","Hồ sơ chất lượng","III"],["i","Biên bản nghiệm thu vật liệu đầu vào"],["i","Biên bản nghiệm thu công việc"],["i","Biên bản nghiệm thu hoàn thành"],["i","Các hồ sơ khác theo điều khoản Hợp đồng (nếu có)"],["i","Các tài liệu, các thông báo/quyết định phạt vi phạm, quyết định hủy phạt của Nhà thầu; các báo cáo, thông báo của BTTr, BKS, các đơn vị liên quan đến hợp đồng (nếu có)"]]}]}</script>
+<script type="text/plain" id="ctTpl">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</script>
 <script>
 (function () {
   'use strict';
@@ -9725,29 +9827,7 @@ th { font-weight: 600; }
     $('#bidCols', v).onclick = () => npColModal('Ẩn / hiện cột bảng Đấu thầu', BID_COLS, BID_COL_GROUPS, S.bidHiddenCols, (h) => { S.bidHiddenCols = h; rerender(); });
     if ($('#bidNewBtn', v)) $('#bidNewBtn', v).onclick = () => openBidEditModal({ board_id: Number(aid), task_detail: {} }, rerender);
 
-    $('#bidExp', v).onclick = () => {
-      if (typeof XLSX === 'undefined') return toast('Thư viện Excel chưa tải xong, vui lòng thử lại sau giây lát', 1);
-      const rows = filtered().map((p, i) => {
-        const o = { 'STT': i + 1 };
-        if (isAll) o['Ban QLDA'] = boardName(p.board_id);
-        Object.assign(o, {
-          'Số hồ sơ Mysgr': p.mysgr_no || '', 'Dự án/Công trình': p.project_name || '', 'Nội dung gói thầu': p.content || '',
-          'Hình thức Gói thầu': bidFg(p), 'Nhà thầu đang trình': p.contractor_name || '',
-          'Lãnh đạo Phê duyệt Chủ trương': p.leader_policy || '', 'LÃNH ĐẠO phê duyệt': p.leader_approve || '',
-          'Giá trị HS đang trình': Number(p.val_hs || 0), 'Giá trị PLHĐ (VNĐ) chưa VAT': Number(p.val_plhd || 0),
-          'Giá trị HĐ + PL đã ký chưa VAT': Number(p.val_hd_pl || 0), 'Giá trị TMĐT/Ngân sách': Number(p.tmdt_val || 0),
-          'Trong TMĐT/Ngân sách': p.tmdt_scope === 'in' ? 'X' : '', 'Ngoài TMĐT/Ngân sách': p.tmdt_scope === 'out' ? 'X' : '',
-          'Cơ sở phát sinh': p.origin_basis || '', 'Giải pháp Vật liệu/Thiết bị/BPTC': p.solution || '',
-          'Trưởng ban': p.head_board || '', 'Người phụ trách': p.pic || '', 'Người xử lý': bidHandler(p), 'Ghi chú/ Vướng mắc': p.note || '',
-          'Trạng thái (mục con)': (p.task_detail && p.task_detail.status) || '', 'Deadline (mục con)': (p.task_detail && p.task_detail.deadline) || ''
-        });
-        return o;
-      });
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Dau_Thau');
-      XLSX.writeFile(wb, `Dau_Thau_${(isAll ? 'Tat_ca_Ban' : boardName(aid)).replace(/\s+/g, '_')}.xlsx`);
-      toast('Đã xuất file Excel bảng Đấu thầu');
-    };
+    $('#bidExp', v).onclick = () => openBidExport(allList, filtered(), isAll ? 0 : Number(aid), isAll);
 
     // Nhập Excel: tự nhận cột, gộp mục con HS.xx.xxxxxx.xx vào gói thầu gốc, xem trước rồi mới nhập
     if (canAdd && $('#bidImp', v)) {
@@ -10104,6 +10184,198 @@ th { font-weight: 600; }
   }
 
 
+
+  // ===== XUẤT EXCEL ĐẤU THẦU: mẫu Chủ trương (giữ nguyên 1:1 file báo cáo tuần) hoặc bảng đầy đủ =====
+  const EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  let excelJsP = null;
+  const loadExcelJS = () => {
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    if (!excelJsP) excelJsP = new Promise((ok, no) => {
+      const sc = document.createElement('script'); sc.src = EXCELJS_URL; sc.async = true;
+      sc.onload = () => window.ExcelJS ? ok(window.ExcelJS) : no(new Error('ExcelJS'));
+      sc.onerror = () => { excelJsP = null; no(new Error('Không tải được thư viện Excel (cần mạng)')); };
+      document.head.appendChild(sc);
+    });
+    return excelJsP;
+  };
+  const ROMAN = (n) => { const t = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let o = ''; t.forEach(([v, r]) => { while (n >= v) { o += r; n -= v; } }); return o; };
+  const fileSafe = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w\- +]+/g, ' ').replace(/\s+/g, ' ').trim();
+  function bidFullRows(list, isAll) {
+    return list.map((p, i) => {
+      const o = { 'STT': i + 1 };
+      if (isAll) o['Ban QLDA'] = boardName(p.board_id);
+      Object.assign(o, {
+        'Số hồ sơ Mysgr': p.mysgr_no || '', 'Dự án/Công trình': p.project_name || '', 'Nội dung gói thầu': p.content || '',
+        'Hình thức Gói thầu': bidFg(p), 'Nhà thầu đang trình': p.contractor_name || '',
+        'Lãnh đạo Phê duyệt Chủ trương': p.leader_policy || '', 'LÃNH ĐẠO phê duyệt': p.leader_approve || '',
+        'Giá trị HS đang trình': Number(p.val_hs || 0), 'Giá trị PLHĐ (VNĐ) chưa VAT': Number(p.val_plhd || 0),
+        'Giá trị HĐ + PL đã ký chưa VAT': Number(p.val_hd_pl || 0), 'Giá trị TMĐT/Ngân sách': Number(p.tmdt_val || 0),
+        'Trong TMĐT/Ngân sách': p.tmdt_scope === 'in' ? 'X' : '', 'Ngoài TMĐT/Ngân sách': p.tmdt_scope === 'out' ? 'X' : '',
+        'Cơ sở phát sinh': p.origin_basis || '', 'Giải pháp Vật liệu/Thiết bị/BPTC': p.solution || '',
+        'Trưởng ban': p.head_board || '', 'Người phụ trách': p.pic || '', 'Người xử lý': bidHandler(p), 'Ghi chú/ Vướng mắc': p.note || '',
+        'Trạng thái (mục con)': (p.task_detail && p.task_detail.status) || '', 'Deadline (mục con)': (p.task_detail && p.task_detail.deadline) || ''
+      });
+      return o;
+    });
+  }
+  // Ghi một sheet theo khuôn: giữ dòng 1–5 (tiêu đề, ô gộp, màu, khung), dòng vùng & dòng dữ liệu lấy đúng định dạng khuôn
+  function ctFillSheet(ws, list, weekLabel) {
+    const snap = (r) => { const row = ws.getRow(r); const st = []; for (let c = 1; c <= 24; c++) st[c] = JSON.parse(JSON.stringify(row.getCell(c).style || {})); return { h: row.height, st }; };
+    const regSt = snap(6), datSt = snap(7);
+    // Xóa sạch từ dòng 6 (không dùng spliceRows: ExcelJS lỗi với sheet có ô gộp)
+    for (let r = 6; r <= ws.rowCount; r++) { const row = ws.getRow(r); for (let c = 1; c <= 24; c++) { const cell = row.getCell(c); cell.value = null; cell.style = {}; } row.height = undefined; }
+    // Nhóm theo vùng, giữ thứ tự dòng như file đã nhập của tuần đó
+    const posOf = (p) => (weekLabel && p.ct_pos && p.ct_pos[weekLabel]) || null;
+    const regOf = (p) => { const ps = posOf(p); return (ps && ps.r) || p.ct_region || 'Khác'; };
+    const groups = [];
+    list.forEach((p, idx) => {
+      const rg = regOf(p); let g = groups.find(x => norm(x.name) === norm(rg));
+      if (!g) { g = { name: rg, items: [], first: Infinity }; groups.push(g); }
+      const ps = posOf(p); const o = ps ? ps.i : 10000 + idx;
+      g.items.push({ p, o }); g.first = Math.min(g.first, o);
+    });
+    groups.forEach(g => g.items.sort((x, y) => x.o - y.o));
+    groups.sort((a, b) => (a.name === 'Khác') - (b.name === 'Khác') || a.first - b.first);
+    const put = (r, vals, sk) => {
+      const row = ws.getRow(r);
+      row.height = sk.h;
+      for (let c = 1; c <= 24; c++) { const cell = row.getCell(c); cell.style = JSON.parse(JSON.stringify(sk.st[c] || {})); cell.value = vals[c] == null || vals[c] === '' ? null : vals[c]; }
+    };
+    const lines = (t, w) => String(t || '').split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length * 1.08 / w)), 0);
+    let r = 6, stt = 0;
+    groups.forEach((g, gi) => {
+      put(r, { 1: ROMAN(gi + 1), 4: g.name }, regSt); r++;
+      g.items.forEach(({ p }) => {
+        const appr = String(p.leader_approve || '').trim();
+        if (appr) stt++;
+        const num = (x) => Number(x) ? Number(x) : null;
+        const vals = {
+          1: { formula: `IF(I${r}>0,MAX($A$3:A${r - 1})+1,"")`, result: appr ? stt : '' },
+          2: p.ld_opinion || '', 3: p.mysgr_no || '', 4: p.project_name || '', 5: p.content || '', 6: p.method || '',
+          7: p.contractor_name || '', 8: p.leader_policy || '', 9: appr,
+          10: num(p.val_hs), 11: num(p.val_plhd), 12: num(p.val_hd_pl), 13: num(p.tmdt_val) || (p.tmdt_text || ''),
+          14: p.tmdt_scope === 'in' ? 'X' : '', 15: p.tmdt_scope === 'out' ? 'X' : '',
+          16: p.origin_basis || '', 17: p.solution || '', 18: p.head_board || '', 19: p.note || ''
+        };
+        put(r, vals, datSt);
+        const n = Math.max(lines(p.content, 70), lines(p.contractor_name, 43), lines(p.origin_basis, 47), lines(p.project_name, 24), lines(p.note, 32), lines(p.solution, 21), 2);
+        ws.getRow(r).height = Math.max(datSt.h || 38, Math.min(160, n * 16.5 + 6));
+        r++;
+      });
+    });
+  }
+  function ctCopySkeleton(src, dst) {
+    dst.properties = JSON.parse(JSON.stringify(src.properties || {}));
+    dst.pageSetup = JSON.parse(JSON.stringify(src.pageSetup || {}));
+    dst.views = JSON.parse(JSON.stringify(src.views || []));
+    if (src.headerFooter) dst.headerFooter = JSON.parse(JSON.stringify(src.headerFooter));
+    src.columns.forEach((c, i) => { const d = dst.getColumn(i + 1); d.width = c.width; if (c.hidden) d.hidden = true; });
+    for (let r = 1; r <= 7; r++) {
+      const a = src.getRow(r), b = dst.getRow(r);
+      if (a.height) b.height = a.height;
+      for (let c = 1; c <= 24; c++) { const x = a.getCell(c), y = b.getCell(c); if (!x.isMerged || x.master === x) y.value = x.value; y.style = JSON.parse(JSON.stringify(x.style || {})); }
+    }
+    (src.model.merges || []).forEach(m => dst.mergeCells(m));
+  }
+  async function bidExportCT(sheets, fileBase) {
+    const ExcelJS = await loadExcelJS();
+    const raw = atob(($('#ctTpl') || {}).textContent.trim());
+    const buf = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf.buffer);
+    const tpl = wb.worksheets[0];
+    const prefix = tpl.name || 'KXD_SG';
+    // Sheet thứ 2 trở đi: dựng từ khuôn trước khi điền dữ liệu
+    const used = new Set();
+    const nameOf = (lab) => { let n = `${prefix} ${lab}`.replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31).trim(); let k = 2; while (used.has(n.toLowerCase())) n = `${n.slice(0, 28)} (${k++})`; used.add(n.toLowerCase()); return n; };
+    const targets = sheets.map((sh, i) => { if (i === 0) return tpl; const ws = wb.addWorksheet('tmp' + i); ctCopySkeleton(tpl, ws); return ws; });
+    sheets.forEach((sh, i) => { ctFillSheet(targets[i], sh.list, sh.week); targets[i].name = nameOf(sh.label); });
+    const out = await wb.xlsx.writeBuffer();
+    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileBase + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function openBidExport(allList, viewList, boardId, isAll) {
+    const weeks = Array.from(new Set(allList.flatMap(p => Array.isArray(p.ct_weeks) ? p.ct_weeks : []))).sort((a, b) => ctWeekKey(b) - ctWeekKey(a));
+    const cw = isoWeekOf(new Date());
+    const cur = weeks.find(w => ctWeekNums(w).includes(cw.w));
+    const VIEW = '__view';
+    let fmt = 'ct', pick = new Set([cur || weeks[0] || VIEW]), q = '';
+    const off = new Set(); // gói bị bỏ chọn (theo id)
+    const listOf = (w) => w === VIEW ? viewList : allList.filter(p => Array.isArray(p.ct_weeks) && p.ct_weeks.includes(w));
+    const pickedWeeks = () => [...(weeks.filter(w => pick.has(w))), ...(pick.has(VIEW) ? [VIEW] : [])];
+    const union = () => { const m = new Map(); pickedWeeks().forEach(w => listOf(w).forEach(p => { if (!m.has(p.id)) m.set(p.id, p); })); return [...m.values()]; };
+    const wkLab = (w) => w === VIEW ? 'Danh sách đang hiển thị' : w;
+    UI.openModal('Xuất Excel', `
+      <div class="bi-wrap bx-wrap">
+        <div class="bx-sec"><div class="bx-h">Mẫu xuất</div>
+          <div class="bx-fmt">
+            <label class="bx-opt"><input type="radio" name="bxFmt" value="ct" checked><span><b>Mẫu Chủ trương</b><small>Giữ nguyên 1:1 file báo cáo tuần (tiêu đề, ô gộp, màu, khung, nhóm vùng I, II…) · mỗi tuần một sheet</small></span></label>
+            <label class="bx-opt"><input type="radio" name="bxFmt" value="full"><span><b>Bảng dữ liệu đầy đủ</b><small>Tất cả cột của bảng Đấu thầu, kể cả trạng thái / deadline mục con</small></span></label>
+          </div></div>
+        <div class="bx-sec"><div class="bx-h">Chọn tuần <span class="bx-hint">${weeks.length ? 'chọn được nhiều tuần' : 'chưa nhập file Chủ trương nào'}</span></div>
+          <div class="bi-chips bx-wks" id="bxWks">
+            <button type="button" class="bi-chip" data-w="${VIEW}">Danh sách đang hiển thị<b>${viewList.length}</b></button>
+            ${weeks.map(w => `<button type="button" class="bi-chip" data-w="${esc(w)}" title="${esc(ctWeekRange(w))}">${esc(w)}${w === cur ? ' · tuần này' : ''}<b>${listOf(w).length}</b></button>`).join('')}
+          </div></div>
+        <div class="bx-sec bx-grow"><div class="bx-h">Dữ liệu cần xuất</div>
+          <div class="bi-tools"><label class="bi-all"><input type="checkbox" id="bxAll"> Chọn tất cả</label><input type="search" id="bxQ" placeholder="Tìm mã, nội dung, dự án…" autocomplete="off"></div>
+          <div class="bi-list bx-list" id="bxList"></div>
+        </div>
+        <div class="form-acts bi-acts">
+          <span class="bi-selinfo" id="bxSel"></span>
+          <button type="button" class="btn" id="bxCancel">Hủy</button>
+          <button type="button" class="btn primary" id="bxOk">Xuất Excel</button>
+        </div>
+      </div>`, { wide: true });
+    const listEl = $('#bxList');
+    const shown = () => { const nq = norm(q); return union().filter(p => !nq || norm([p.mysgr_no, p.content, p.project_name, p.contractor_name, p.ct_region].join(' ')).includes(nq)); };
+    const sync = () => {
+      $$('#bxWks .bi-chip').forEach(b => b.classList.toggle('cur', pick.has(b.dataset.w)));
+      const u = union(), sh = shown();
+      listEl.innerHTML = sh.length ? sh.map(p => `<label class="bi-row bx-row ${off.has(p.id) ? '' : 'on'}"><input type="checkbox" class="bi-ck" data-id="${p.id}" ${off.has(p.id) ? '' : 'checked'}><div class="bi-main"><div class="bi-l1"><span class="bi-code">${esc(p.mysgr_no || 'Chưa có số HS')}</span>${p.ct_region ? `<span class="bi-wk">${esc(p.ct_region)}</span>` : ''}${(p.ct_weeks || []).slice(0, 3).map(w => `<span class="bi-tag same">${esc(w)}</span>`).join('')}</div><div class="bi-tt">${esc(p.content || '—')}</div><div class="bi-meta">${p.project_name ? `<span>🏗 ${esc(p.project_name)}</span>` : ''}${p.contractor_name ? `<span>🏢 ${esc(p.contractor_name)}</span>` : ''}${p.val_hs ? `<span>💰 ${esc(fmtMoney(p.val_hs))}</span>` : ''}</div></div></label>`).join('') : `<div class="bi-empty">${pick.size ? 'Không có gói thầu phù hợp' : 'Chọn ít nhất một tuần'}</div>`;
+      const nOn = u.filter(p => !off.has(p.id)).length;
+      const nSheet = fmt === 'ct' ? pickedWeeks().length : 1;
+      $('#bxSel').textContent = `Đã chọn ${nOn}/${u.length} gói${fmt === 'ct' && nSheet > 1 ? ` · ${nSheet} sheet` : ''}`;
+      $('#bxOk').textContent = `Xuất ${nOn} gói thầu`;
+      $('#bxOk').disabled = !nOn;
+      $('#bxAll').checked = sh.length > 0 && sh.every(p => !off.has(p.id));
+      $('#bxAll').indeterminate = !$('#bxAll').checked && sh.some(p => !off.has(p.id));
+    };
+    sync();
+    $$('input[name=bxFmt]').forEach(r => r.onchange = () => { fmt = r.value; sync(); });
+    $('#bxWks').onclick = (e) => { const b = e.target.closest('[data-w]'); if (!b) return; const w = b.dataset.w; pick.has(w) ? pick.delete(w) : pick.add(w); sync(); };
+    $('#bxQ').oninput = (e) => { q = e.target.value; sync(); };
+    $('#bxAll').onchange = (e) => { shown().forEach(p => e.target.checked ? off.delete(p.id) : off.add(p.id)); sync(); };
+    listEl.onchange = (e) => { const c = e.target.closest('[data-id]'); if (!c) return; const id = Number(c.dataset.id); c.checked ? off.delete(id) : off.add(id); sync(); };
+    $('#bxCancel').onclick = () => UI.closeModal();
+    $('#bxOk').onclick = async () => {
+      const keep = (p) => !off.has(p.id);
+      const ws = pickedWeeks();
+      const base = `CTDT - ${fileSafe(isAll ? 'Tat ca Ban' : boardName(boardId))}`;
+      if (fmt === 'full') {
+        if (typeof XLSX === 'undefined') return toast('Thư viện Excel chưa tải xong, vui lòng thử lại sau giây lát', 1);
+        const rows = bidFullRows(union().filter(keep), isAll);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Dau_Thau');
+        XLSX.writeFile(wb, `${base} - Bang day du.xlsx`);
+        UI.closeModal(); return toast(`Đã xuất ${rows.length} gói thầu`);
+      }
+      const sheets = ws.map(w => ({ week: w === VIEW ? '' : w, label: w === VIEW ? `${String(new Date().getDate()).padStart(2, '0')}-${String(new Date().getMonth() + 1).padStart(2, '0')}` : w, list: listOf(w).filter(keep) })).filter(sh => sh.list.length);
+      if (!sheets.length) return;
+      const btn = $('#bxOk'); btn.disabled = true; btn.textContent = 'Đang tạo file…';
+      try {
+        const wl = ws.filter(w => w !== VIEW);
+        await bidExportCT(sheets, `${base}${wl.length === 1 && ws.length === 1 ? ' - ' + fileSafe(wl[0]) : wl.length ? ` - ${wl.length} tuan` : ''}`);
+        UI.closeModal();
+        toast(`Đã xuất mẫu Chủ trương: ${sheets.reduce((a, x) => a + x.list.length, 0)} dòng · ${sheets.length} sheet`);
+      } catch (err) {
+        btn.disabled = false; sync();
+        toast('Không xuất được file: ' + (err && err.message ? err.message : err), 1);
+      }
+    };
+  }
+
   // ===== NHẬP FILE CHỦ TRƯƠNG (báo cáo theo tuần · mỗi sheet một tuần) =====
   const ctWeekNums = (name) => { const m = norm(name).match(/tuan\s*([\d\s+,&\-]+)/); return m ? (m[1].match(/\d+/g) || []).map(Number).filter(n => n > 0 && n < 54) : []; };
   const ctWeekKey = (label) => { const n = ctWeekNums(label); return n.length ? Math.max(...n) : 0; };
@@ -10188,6 +10460,7 @@ th { font-weight: 600; }
       }
       const nums = ctWeekNums(name);
       const label = nums.length ? `Tuần ${nums.join('+')}` : name.trim();
+      items.forEach((it, i) => { it.pos = i; });
       weeks.push({ name, label, key: nums.length ? Math.max(...nums) : 0, items, cols: Object.keys(col).length });
     });
     const yy = Object.keys(years).sort((a, b) => years[b] - years[a])[0];
@@ -10387,7 +10660,14 @@ th { font-weight: 600; }
         ops.forEach(({ it, week, cf, mode }) => {
           const pkg = findPkg(list, it); // tìm lại trên dữ liệu mới nhất
           const weeksOf = ct.hist[ct.idOf(it)] || [week];
-          const mergeWeeks = (p) => { const w = new Set([...(Array.isArray(p.ct_weeks) ? p.ct_weeks : []), ...weeksOf]); p.ct_weeks = Array.from(w).sort((a, b) => ctWeekKey(b) - ctWeekKey(a)); p.ct_week = p.ct_weeks[0] || week; };
+          const mergeWeeks = (p) => {
+            const w = new Set([...(Array.isArray(p.ct_weeks) ? p.ct_weeks : []), ...weeksOf]); p.ct_weeks = Array.from(w).sort((a, b) => ctWeekKey(b) - ctWeekKey(a)); p.ct_week = p.ct_weeks[0] || week;
+            // Vùng (I. Vũng Tàu, II. Hồ Chí Minh…) + thứ tự dòng trong từng tuần → xuất lại đúng như file gốc
+            p.ct_pos = Object.assign({}, p.ct_pos || {});
+            (byId[ct.idOf(it)] || []).forEach(x => { p.ct_pos[x.week] = { r: x.it.region || '', i: x.it.pos || 0 }; });
+            if (it.region) p.ct_region = it.region;
+            if (it.tmdt_text && !Number(p.tmdt_val)) p.tmdt_text = it.tmdt_text;
+          };
           if (pkg) {
             updated++;
             // Bổ sung cho nhau: ô app trống → lấy từ file; ô đã có mà khác → chỉ ghi đè khi chọn "Ghi đè"
@@ -10417,6 +10697,300 @@ th { font-weight: 600; }
       toast(`Đã nhập file Chủ trương (${wkLabel}): thêm ${added}, bổ sung/cập nhật ${updated} gói thầu`);
       rerender();
     };
+  }
+
+
+  // ==================== CHECK LIST HỒ SƠ TQT · BÁO CÁO THẨM ĐỊNH (theo sheet BCTĐ) ====================
+  let TQT_CL = null;
+  const tqtTypes = () => { if (!TQT_CL) { try { TQT_CL = JSON.parse($('#tqtCl').textContent).types; } catch (_) { TQT_CL = []; } } return TQT_CL; };
+  const CL_SYS = ['SAP', 'Email'], CL_PT = ['Xây mới', 'Cải tạo', 'Bảo dưỡng', 'Khác'];
+  const CL_V2 = [
+    { g: 'A', l: 'Tổng hợp' }, { i: 0, l: 'Giá trị hợp đồng + Giá trị PLHĐ' }, { i: 1, l: 'Giá trị lũy kế đến cuối kỳ này' }, { i: 2, l: 'Giá trị thực hiện của kỳ này' },
+    { g: 'B', l: 'Khấu trừ' }, { i: 3, l: 'Trừ khoản tiền giữ lại ' }, { i: 4, l: 'Trừ đi hoàn trả tạm ứng' }, { i: 5, l: 'Trừ các khoản đã thanh toán' }, { i: 6, l: 'Các khoản khấu trừ khác' },
+    { g: 'C', i: 7, l: '' }
+  ];
+  const clDots = (n) => { n = Math.round(Number(n) || 0); return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  const clProper = (t) => String(t || '').toLocaleLowerCase('vi').replace(/(^|[^\p{L}])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('vi'));
+  const clC15 = (d) => ': ' + clProper(d.info.ndtt);
+  const clIsGiai = (d) => clC15(d).indexOf('Giải') === 8; // SEARCH("Giải",C15)=9
+  const clRowsOf = (type) => { const t = tqtTypes().find(x => x.n === type); return t ? t.rows.map(r => ({ k: r[0], b: r[1], a: r[2] || '', c: 0, d: 0, e: '' })) : []; };
+  function clNew(s, type) {
+    const r = s.record_id ? DB.records.find(x => Number(x.id) === Number(s.record_id)) : null;
+    const cv = Number(s.contract_val || 0), prev = Number(s.paid_prev || 0), cur = Number(s.paid_curr || 0);
+    const c = [cv, prev + cur, cur, 0, 0, 0, 0, cur];
+    const now = new Date();
+    return {
+      v: 1, type, so: 1, sfx: '-NVTĐ/BCTĐ-TQT', date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+      info: { ma: (r && r.doc_no) || '', hd: s.contract_no || (r && r.contract) || '', nd: (r && r.contract_name) || '', ndtt: s.content || '', dv: boardName(s.board_id), da: s.project_name || '', nt: s.contractor_name || '', gt: cur },
+      sys: 'SAP', ptype: 'Xây mới', rows: clRowsOf(type),
+      dongia: '-  Đơn giá: theo HĐ & PL…           Hình thức HĐ: Đơn giá cố định', khoiluong: '-  Khối lượng: Theo BVHC và HSCL liên quan,…',
+      dvt: 'VNĐ', c, d: c.slice(), f: ['', '', '', '', '', '', '', 'BLHD 5%'], ok: true, ykien: '', kiennghi: '',
+      sign: { kt: s.pic || 'Bùi Văn Khoa', tbp: 'Nguyễn Thanh Phong', gd: 'Nguyễn Hoàng Linh' }
+    };
+  }
+  function clTypePicker(cur, onPick, onCancel) {
+    const ov = document.createElement('div');
+    ov.className = 'cl-pick-ov';
+    ov.innerHTML = `<div class="cl-pick" role="dialog" aria-label="Các loại HĐ"><div class="cl-pick-h"><b>Các loại HĐ</b><button type="button" class="cl-x" aria-label="Đóng">×</button></div>
+      <div class="cl-pick-list">${tqtTypes().map(t => `<button type="button" class="cl-type ${t.n === cur ? 'cur' : ''}" data-t="${esc(t.n)}" title="${esc(t.n)} · ${t.rows.filter(r => r[0] === 'i').length} nội dung kiểm tra">${esc(t.n)}</button>`).join('')}</div></div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.onclick = (e) => {
+      const b = e.target.closest('[data-t]');
+      if (b) { close(); onPick(b.dataset.t); return; }
+      if (e.target === ov || e.target.closest('.cl-x')) { close(); if (onCancel) onCancel(); }
+    };
+    const c = ov.querySelector('.cl-type.cur'); if (c) c.scrollIntoView({ block: 'center' });
+  }
+  function openTqtChecklist(s, after, opts) {
+    const ro = !!(opts && opts.ro);
+    if (!s.checklist) {
+      if (ro) return toast('Hồ sơ này chưa có Check list', 1);
+      return clTypePicker('', (t) => { const d = clNew(s, t); openTqtChecklistEditor(s, d, after, ro, true); });
+    }
+    openTqtChecklistEditor(s, JSON.parse(JSON.stringify(s.checklist)), after, ro, false);
+  }
+  function openTqtChecklistEditor(s, d, after, ro, isNew) {
+    if ($('.cl-ov')) return;
+    let dirty = isNew;
+    const ov = document.createElement('div');
+    ov.className = 'cl-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    document.body.appendChild(ov);
+    document.body.classList.add('ttr-open');
+    const RO = ro ? 'disabled' : '';
+    const inp = (path, val, cls = '', ph = '') => `<input class="cl-in ${cls}" data-p="${path}" value="${esc(val == null ? '' : val)}" placeholder="${esc(ph)}" ${RO}>`;
+    const num = (path, val) => `<input class="cl-in cl-num" data-p="${path}" data-num="1" inputmode="numeric" value="${val ? fmtMoney(val) : (val === 0 ? '0' : '')}" ${RO}>`;
+    const box = (on) => `<span class="cl-box ${on ? 'on' : ''}" aria-hidden="true">${on ? '✓' : ''}</span>`;
+    const numbering = () => { let n = 0; return d.rows.map(r => { if (r.k !== 'i') { n = 0; return r.k === 's' ? r.a : ''; } n++; return String(n); }); };
+    const c15 = () => clC15(d);
+    const e = (i) => (d.ok && d.d[i] !== '' && d.d[i] != null) ? Number(d.d[i] || 0) - Number(d.c[i] || 0) : '';
+    const render = () => {
+      const ae = document.activeElement, fp = ae && ov.contains(ae) && ae.dataset ? ae.dataset.p : null;
+      const sel = fp && typeof ae.selectionStart === 'number' ? [ae.selectionStart, ae.selectionEnd] : null;
+      const nums = numbering();
+      const st = ov.querySelector('.cl-doc') ? ov.querySelector('.cl-body').scrollTop : 0;
+      ov.innerHTML = `
+        <div class="cl-bar">
+          <div class="cl-bar-t"><b>☑ Check list · Báo cáo thẩm định</b><span>${esc(s.contract_no || '')}${s.contract_no ? ' · ' : ''}${esc(s.content || '')}</span></div>
+          <button type="button" class="btn sm cl-typebtn" id="clType" ${RO} title="Đổi loại hợp đồng">Loại HĐ: <b>${esc(d.type)}</b> ▾</button>
+          <span class="cl-saved" id="clSaved">${dirty ? 'Chưa lưu' : (s.checklist && s.checklist.updated_at ? '✓ Đã lưu ' + esc(s.checklist.updated_at) : '')}</span>
+          ${ro ? '' : '<button type="button" class="btn sm" id="clSave">Lưu</button>'}
+          <button type="button" class="btn sm primary" id="clExp">⬇ Xuất Excel</button>
+          <button type="button" class="btn sm" id="clClose">✕ Đóng</button>
+        </div>
+        <div class="cl-body"><div class="cl-doc">
+          <div class="cl-hd">
+            <div class="cl-hd-l"><b>BAN QLDA SÀI GÒN</b><b class="sm">BỘ PHẬN THANH QUYẾT TOÁN</b><span class="red">Số: ${inp('so', String(d.so).padStart(3, '0'), 'cl-so')}${inp('sfx', d.sfx, 'cl-sfx')}</span></div>
+            <div class="cl-hd-r"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><span>Độc lập - Tự do - Hạnh phúc</span><span>------------------------------</span><i>TP.HCM, <input type="date" class="cl-in cl-date" data-p="date" value="${esc(d.date)}" ${RO}></i></div>
+          </div>
+          <h2 class="cl-title">BÁO CÁO THẨM ĐỊNH</h2>
+          <div class="cl-sub">(Căn cứ theo thông tin/ dữ liệu hồ sơ đơn vị trình)</div>
+          <div class="cl-sec">I.  THÔNG TIN VỀ HỒ SƠ ĐỀ NGHỊ</div>
+          <div class="cl-info">
+            ${[['ma', '1. Mã hồ sơ'], ['hd', '2. Hợp đồng số'], ['nd', '3. Nội dung hợp đồng'], ['ndtt', '4. Nội dung thanh toán'], ['dv', '5. Đơn vị trình hồ sơ'], ['da', '6. Dự án'], ['nt', '7. Nhà thầu']].map(([k, l]) => `<label><span>${l}</span><em>:</em>${inp('info.' + k, d.info[k])}</label>`).join('')}
+            <label><span>8. Giá trị đề nghị thanh toán</span><em>:</em>${num('info.gt', d.info.gt)}<small>${esc(d.dvt)}</small></label>
+            <div class="cl-opt"><span>9. Hồ sơ trình qua hệ thống</span><em>:</em>${CL_SYS.map(x => `<button type="button" class="cl-chk" data-set="sys" data-v="${x}" ${RO}>${box(d.sys === x)}${x}</button>`).join('')}</div>
+            <div class="cl-opt"><span>10. Loại dự án</span><em>:</em>${CL_PT.map(x => `<button type="button" class="cl-chk" data-set="ptype" data-v="${x}" ${RO}>${box(d.ptype === x)}${x}</button>`).join('')}</div>
+          </div>
+          <div class="cl-sec">II. TỔNG HỢP CÁC NỘI DUNG THẨM ĐỊNH</div>
+          <p class="cl-b">1. Tổng hợp kết quả thẩm định về nội dung hồ sơ</p>
+          <p>- Tham chiếu Danh mục Hồ sơ Quy trình TQT theo từng loại HĐ</p>
+          <p>- Tham chiếu các điều khoản Hợp đồng</p>
+          <p>- Kết quả thẩm định về nội dung ${esc(c15())} được tổng hợp tại Bảng 01 dưới đây: </p>
+          ${ro ? '' : `<div class="cl-tools"><button type="button" class="btn xs" id="clAllC">✓ Tất cả Tuân thủ</button><button type="button" class="btn xs" id="clClr">Bỏ chọn hết</button><span class="cl-cnt">${d.rows.filter(r => r.k === 'i' && r.c).length} tuân thủ · ${d.rows.filter(r => r.k === 'i' && r.d).length} không áp dụng · ${d.rows.filter(r => r.k === 'i' && !r.c && !r.d).length} chưa kiểm tra</span></div>`}
+          <table class="cl-tbl">
+            <thead><tr><th style="width:6%">STT</th><th>Nội dung kiểm tra</th><th style="width:11%">Tuân thủ, phù hợp</th><th style="width:11%">Không áp dụng</th><th style="width:22%">Ghi chú/ diễn giải</th>${ro ? '' : '<th class="cl-act"></th>'}</tr>
+            <tr class="cl-idx"><td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td>${ro ? '' : '<td class="cl-act"></td>'}</tr></thead>
+            <tbody>${d.rows.map((r, i) => `<tr class="k-${r.k}" data-i="${i}">
+              <td class="c">${esc(nums[i])}</td>
+              <td><textarea class="cl-ta" data-p="rows.${i}.b" rows="1" ${RO}>${esc(r.b)}</textarea></td>
+              ${r.k === 'i' ? `<td class="c"><button type="button" class="cl-chk big" data-row="${i}" data-col="c" ${RO} aria-label="Tuân thủ">${box(r.c)}</button></td><td class="c"><button type="button" class="cl-chk big" data-row="${i}" data-col="d" ${RO} aria-label="Không áp dụng">${box(r.d)}</button></td>` : '<td></td><td></td>'}
+              <td><textarea class="cl-ta" data-p="rows.${i}.e" rows="1" ${RO} placeholder="${r.k === 'i' ? '…' : ''}">${esc(r.e)}</textarea></td>
+              ${ro ? '' : `<td class="cl-act"><button type="button" class="cl-add" data-add="${i}" title="Thêm dòng kiểm tra bên dưới">+</button><button type="button" class="cl-del" data-del="${i}" title="Xóa dòng">×</button></td>`}
+            </tr>`).join('')}</tbody>
+          </table>
+          <p class="cl-b cl-mt">2. Tổng hợp kết quả thẩm định về Đơn giá, Khối lượng và Giá trị thanh toán</p>
+          <p>(Kiểm tra dựa theo hồ sơ pháp lý & hồ sơ chất lượng đính kèm theo hồ sơ trình)</p>
+          <p>${inp('dongia', d.dongia, 'cl-wide')}</p>
+          <p>${inp('khoiluong', d.khoiluong, 'cl-wide')}</p>
+          <p>-  Kết quả thẩm định về Giá trị ${esc(c15())} được tổng hợp tại Bảng 02 dưới đây:</p>
+          <table class="cl-tbl cl-v2">
+            <thead><tr><th style="width:6%">TT</th><th>Nội dung</th><th style="width:17%">Đơn vị trình</th><th style="width:17%">P.TQT kiểm tra</th><th style="width:15%">Chênh lệch</th><th style="width:12%">Ghi chú</th></tr>
+            <tr class="cl-idx"><td></td><td></td><td>(${inp('dvt', d.dvt, 'cl-dvt')})</td><td>(${esc(d.dvt)})</td><td>(${esc(d.dvt)})</td><td></td></tr></thead>
+            <tbody>${CL_V2.map(x => x.i == null
+              ? `<tr class="k-s"><td class="c">${x.g}</td><td>${esc(x.l)}</td><td></td><td></td><td></td><td></td></tr>`
+              : `<tr class="${x.g ? 'k-s' : ''}"><td class="c">${x.g || ''}</td><td>${esc(x.l || ('Giá trị đề nghị  ' + (clIsGiai(d) ? 'GTBL tạm ứng' : 'thanh toán')))}</td><td>${num('c.' + x.i, d.c[x.i])}</td><td>${d.ok ? num('d.' + x.i, d.d[x.i]) : ''}</td><td class="r">${e(x.i) === '' ? '' : fmtMoney(e(x.i))}</td><td>${inp('f.' + x.i, d.f[x.i], 'cl-f')}</td></tr>`).join('')}</tbody>
+          </table>
+          <div class="cl-sec cl-mt">III. Ý kiến thẩm định & Kiến Nghị về ${esc(c15())}</div>
+          <p class="cl-it">(Các phát hiện, dự báo các rủi ro liên quan đến Pháp lý, Chi phí, Chất lượng…và có các hành động, cảnh báo, lưu ý, theo dõi và xử lý các rủi ro trong quá trình TQT hợp đồng/hạng mục/dự án)</p>
+          <div class="cl-yk"><label><b>Ý kiến thẩm định  (nếu có)</b><textarea class="cl-ta" data-p="ykien" rows="2" ${RO}>${esc(d.ykien)}</textarea></label><label><b>Kiến nghị (nếu có)</b><textarea class="cl-ta" data-p="kiennghi" rows="2" ${RO}>${esc(d.kiennghi)}</textarea></label></div>
+          <div class="cl-sec cl-mt">IV. Kết luận:</div>
+          <p>Trên cơ sở các nhận xét về${esc(c15())} theo từng nội dung nêu trên, thống nhất các nội dung như sau:</p>
+          <div class="cl-kl">
+            <div class="cl-kl-l"><b>KẾT LUẬN:</b><button type="button" class="cl-chk" data-set="ok" data-v="1" ${RO}>${box(d.ok)}<b>Đồng ý</b></button><button type="button" class="cl-chk" data-set="ok" data-v="0" ${RO}>${box(!d.ok)}<b>Không đồng ý</b></button></div>
+            <table class="cl-tbl cl-kl-t"><tbody>
+              <tr><td>Giá trị thực hiện kỳ này sau kiểm tra</td><td class="r"><b>${d.ok ? clDots(d.d[2]) : ''} (${esc(d.dvt)})</b></td></tr>
+              <tr><td>Giá trị đề nghị ${clIsGiai(d) ? 'GTBL tạm ứng' : 'thanh toán'} sau kiểm tra</td><td class="r"><b>${d.ok ? clDots(d.d[7]) : ''} (${esc(d.dvt)})</b></td></tr>
+              <tr><td>Chênh lệch (tạm giữa KL/ thay đổi đơn giá, sai sót KL,..)</td><td class="r"><b>${d.ok ? clDiffTxt(e(2)) : ''} (${esc(d.dvt)})</b></td></tr>
+            </tbody></table>
+          </div>
+          <div class="cl-sign">
+            <div><b>Phụ trách Kiểm tra</b>${inp('sign.kt', d.sign.kt, 'cl-name')}</div>
+            <div><b>Trưởng Bộ Phận</b>${inp('sign.tbp', d.sign.tbp, 'cl-name')}</div>
+            <div class="full"><b>Giám Đốc Ban QLDA</b>${inp('sign.gd', d.sign.gd, 'cl-name')}</div>
+          </div>
+        </div></div>`;
+      $$('.cl-ta', ov).forEach(grow);
+      ov.querySelector('.cl-body').scrollTop = st;
+      bind();
+      if (fp) { const ne = ov.querySelector(`[data-p="${fp}"]`); if (ne) { ne.focus({ preventScroll: true }); if (sel) try { ne.setSelectionRange(sel[0], sel[1]); } catch (_) {} } }
+    };
+    const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+    const setPath = (p, v) => { const ks = p.split('.'); let o = d; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; };
+    const touch = () => { dirty = true; const sv = $('#clSaved'); if (sv) sv.textContent = 'Chưa lưu'; };
+    const recalc = (col) => { const a = d[col]; a[7] = Number(a[2] || 0) - Number(a[3] || 0) - Number(a[4] || 0) - Number(a[5] || 0) - Number(a[6] || 0); };
+    const bind = () => {
+      const body = ov.querySelector('.cl-body');
+      body.oninput = (ev) => {
+        const t = ev.target; if (!t.dataset.p) return;
+        let v = t.value;
+        if (t.dataset.num) { v = parseNum(v); t.value = v ? fmtMoney(v) : (t.value.trim() ? '0' : ''); }
+        if (t.dataset.p === 'so') v = Math.max(1, parseInt(String(v).replace(/\D/g, ''), 10) || 1);
+        setPath(t.dataset.p, v);
+        if (t.classList.contains('cl-ta')) grow(t);
+        touch();
+      };
+      body.onchange = (ev) => {
+        const t = ev.target; if (!t.dataset.p) return;
+        const p = t.dataset.p;
+        if (/^[cd]\.[2-6]$/.test(p)) recalc(p[0]);
+        if (/^[cd]\.\d$/.test(p) || p === 'info.ndtt' || p === 'dvt' || p === 'so') setTimeout(render, 0);
+      };
+      body.onclick = (ev) => {
+        if (ro) return;
+        const b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.set) { const k = b.dataset.set; d[k] = k === 'ok' ? b.dataset.v === '1' : b.dataset.v; touch(); return render(); }
+        if (b.dataset.row) { const r = d.rows[+b.dataset.row]; const col = b.dataset.col, oth = col === 'c' ? 'd' : 'c'; r[col] = r[col] ? 0 : 1; if (r[col]) r[oth] = 0; touch(); return render(); }
+        if (b.dataset.add) { d.rows.splice(+b.dataset.add + 1, 0, { k: 'i', b: '', a: '', c: 0, d: 0, e: '' }); touch(); render(); const ta = ov.querySelector(`tr[data-i="${+b.dataset.add + 1}"] .cl-ta`); if (ta) ta.focus(); return; }
+        if (b.dataset.del) { d.rows.splice(+b.dataset.del, 1); touch(); return render(); }
+        if (b.id === 'clAllC') { d.rows.forEach(r => { if (r.k === 'i') { r.c = 1; r.d = 0; } }); touch(); return render(); }
+        if (b.id === 'clClr') { d.rows.forEach(r => { r.c = 0; r.d = 0; }); touch(); return render(); }
+      };
+      $('#clClose').onclick = close;
+      $('#clExp').onclick = async () => {
+        const btn = $('#clExp'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Đang tạo file…';
+        try { await clExportExcel(d, s); toast('Đã xuất Báo cáo thẩm định (Excel)'); } catch (err) { toast('Không xuất được file: ' + (err && err.message ? err.message : err), 1); }
+        btn.disabled = false; btn.textContent = old;
+      };
+      if ($('#clSave')) $('#clSave').onclick = () => save(true);
+      if ($('#clType')) $('#clType').onclick = () => clTypePicker(d.type, (t) => {
+        if (t === d.type) return;
+        const old = new Map(d.rows.map(r => [norm(r.b), r]));
+        d.type = t;
+        d.rows = clRowsOf(t).map(r => { const o = old.get(norm(r.b)); return o ? { ...r, c: o.c, d: o.d, e: o.e } : r; });
+        touch(); render();
+      });
+    };
+    const save = (msg) => {
+      d.updated_at = nowStr(); d.updated_by = actorDisplayName();
+      s.checklist = JSON.parse(JSON.stringify(d));
+      addAudit('Thanh quyết toán', 'Check list', `${s.contract_no ? s.contract_no + ' – ' : ''}${s.content} · ${d.type}`, null, Number(s.board_id));
+      saveDB();
+      dirty = false;
+      const sv = $('#clSaved'); if (sv) sv.textContent = '✓ Đã lưu ' + d.updated_at;
+      if (msg) toast('Đã lưu Check list');
+    };
+    const close = () => {
+      if (dirty && !ro) {
+        return UI.openConfirm({ title: 'Lưu Check list?', message: 'Check list có thay đổi chưa lưu. Lưu trước khi đóng?', okText: 'Lưu & đóng', onConfirm: () => { save(false); finish(); } });
+      }
+      finish();
+    };
+    const finish = () => { ov.remove(); document.body.classList.remove('ttr-open'); document.removeEventListener('keydown', onKey); if (after) after(); };
+    const onKey = (ev) => { if (ev.key === 'Escape' && !$('.cl-pick-ov') && $('#confirmModal').classList.contains('hidden')) close(); };
+    document.addEventListener('keydown', onKey);
+    render();
+  }
+  const clDiffTxt = (e873) => { if (e873 === '' || e873 == null) return ''; const v = -Number(e873 || 0); return (v < 0 ? '-' : '') + '(' + clDots(Math.abs(v)) + ')'; };
+  async function clExportExcel(d, s) {
+    const ExcelJS = await loadExcelJS();
+    const raw = atob($('#tqtTpl').textContent.trim());
+    const buf = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf.buffer);
+    const ws = wb.worksheets[0];
+    const cp = (o) => JSON.parse(JSON.stringify(o || {}));
+    const W = (font) => { const f = { name: 'Wingdings', charset: 2, family: 0, size: (font && font.size) || 14 }; if (font && font.color) f.color = font.color; return f; };
+    const BOX = (on) => on ? 'þ' : '¨';
+    // Khung mẫu: 32 = mục lớn, 33 = nhóm, 34 = dòng kiểm tra; 35–87 = phần cuối (dòng 861–913 của BCTĐ)
+    const snapRow = (r) => { const row = ws.getRow(r); const c = []; for (let k = 1; k <= 6; k++) { const x = row.getCell(k); c[k] = { v: x.value, st: cp(x.style) }; } return { h: row.height, c }; };
+    const kinds = { s: snapRow(32), g: snapRow(33), i: snapRow(34) };
+    const FOOT0 = 35, FOOT1 = 87;
+    const foot = []; for (let r = FOOT0; r <= FOOT1; r++) foot.push(snapRow(r));
+    const fMerges = (ws.model.merges || []).filter(m => { const r = +m.split(':')[0].replace(/\D/g, ''); return r >= FOOT0; });
+    fMerges.forEach(m => ws.unMergeCells(m));
+    for (let r = 32; r <= FOOT1; r++) { const row = ws.getRow(r); for (let k = 1; k <= 6; k++) { const c = row.getCell(k); c.value = null; c.style = {}; } }
+    const put = (r, snap, vals) => { const row = ws.getRow(r); row.height = snap.h; for (let k = 1; k <= 6; k++) { const c = row.getCell(k); c.style = cp(snap.c[k].st); const v = vals && k in vals ? vals[k] : snap.c[k].v; c.value = v === '' ? null : v; } };
+    // Phần đầu
+    const c15 = clC15(d);
+    ws.getCell('A4').value = 'Số: ' + String(d.so).padStart(3, '0') + d.sfx;
+    const [yy, mm, dd] = String(d.date || '').split('-').map(Number);
+    ws.getCell('C5').value = yy ? new Date(Date.UTC(yy, mm - 1, dd)) : null;
+    ws.getCell('C12').value = ': ' + d.info.ma; ws.getCell('C13').value = ': ' + d.info.hd; ws.getCell('C14').value = ': ' + d.info.nd;
+    ws.getCell('C15').value = c15; ws.getCell('C16').value = ': ' + d.info.dv; ws.getCell('C17').value = ': ' + d.info.da; ws.getCell('C18').value = ': ' + d.info.nt;
+    ws.getCell('C19').value = ': ' + clDots(d.info.gt) + ' ' + d.dvt;
+    const fC = ws.getCell('C20').font || {};
+    const opts = (list, cur) => ({ richText: [{ text: ':  ', font: cp(fC) }].concat(...list.map(x => [{ text: BOX(cur === x), font: W(fC) }, { text: ' ' + x + '      ', font: cp(fC) }])) });
+    ws.getCell('C20').value = opts(CL_SYS, d.sys);
+    ws.getCell('C21').value = opts(CL_PT, d.ptype);
+    ws.getCell('A28').value = '- Kết quả thẩm định về nội dung ' + c15 + ' được tổng hợp tại Bảng 01 dưới đây: ';
+    // Bảng 01
+    let r = 32, n = 0;
+    d.rows.forEach(x => {
+      if (x.k !== 'i') n = 0; else n++;
+      const sk = kinds[x.k] || kinds.i;
+      put(r, sk, { 1: x.k === 's' ? x.a : (x.k === 'i' ? n : null), 2: x.b, 3: x.k === 'i' ? BOX(x.c) : null, 4: x.k === 'i' ? BOX(x.d) : null, 5: x.e || null, 6: null });
+      const lines = Math.max(String(x.b || '').split('\n').reduce((a, ln) => a + Math.max(1, Math.ceil(ln.length / 60)), 0), String(x.e || '').split('\n').reduce((a, ln) => a + Math.max(1, Math.ceil(ln.length / 32)), 0));
+      ws.getRow(r).height = Math.max(sk.h || 24.45, lines * 15 + 6);
+      r++;
+    });
+    // Phần cuối: dời xuống ngay sau bảng
+    const F = r, off = F - FOOT0;
+    foot.forEach((sn, i) => put(F + i, sn));
+    fMerges.forEach(m => ws.mergeCells(m.replace(/(\d+)/g, (x) => String(+x + off))));
+    const at = (orig) => orig - 861 + F; // dòng gốc BCTĐ → dòng thực
+    const set = (orig, col, v) => { ws.getCell(col + at(orig)).value = v; };
+    set(864, 'A', d.dongia); set(865, 'A', d.khoiluong);
+    set(866, 'A', '-  Kết quả thẩm định về Giá trị ' + c15 + ' được tổng hợp tại Bảng 02 dưới đây:');
+    ['C', 'D', 'E'].forEach(c => set(869, c, '(' + d.dvt + ')'));
+    const V2ROW = [871, 872, 873, 875, 876, 877, 878, 879];
+    V2ROW.forEach((orig, i) => {
+      set(orig, 'C', Number(d.c[i] || 0));
+      set(orig, 'D', d.ok ? Number(d.d[i] || 0) : null);
+      set(orig, 'E', d.ok ? Number(d.d[i] || 0) - Number(d.c[i] || 0) : null);
+      set(orig, 'F', d.f[i] || null);
+    });
+    set(879, 'B', 'Giá trị đề nghị  ' + (clIsGiai(d) ? 'GTBL tạm ứng' : 'thanh toán'));
+    set(881, 'A', 'III. Ý kiến thẩm định & Kiến Nghị về ' + c15);
+    set(885, 'A', d.ykien || null); set(885, 'C', d.kiennghi || null);
+    set(888, 'A', 'Trên cơ sở các nhận xét về' + c15 + ' theo từng nội dung nêu trên, thống nhất các nội dung như sau:');
+    const fB = ws.getCell('B' + at(891)).font || {};
+    ws.getCell('B' + at(891)).value = { richText: [{ text: BOX(d.ok), font: W(fB) }, { text: ' Đồng ý', font: cp(fB) }] };
+    ws.getCell('B' + at(892)).value = { richText: [{ text: BOX(!d.ok), font: W(fB) }, { text: ' Không đồng ý', font: cp(fB) }] };
+    set(891, 'C', 'Giá trị đề nghị ' + (clIsGiai(d) ? 'GTBL tạm ứng' : 'thanh toán') + ' sau kiểm tra');
+    const e873 = d.ok ? Number(d.d[2] || 0) - Number(d.c[2] || 0) : '';
+    set(890, 'E', clDots(d.d[2]) + ' (' + d.dvt + ')');
+    set(891, 'E', clDots(d.d[7]) + ' (' + d.dvt + ')');
+    set(892, 'E', (d.ok ? clDiffTxt(e873) : '') + ' (' + d.dvt + ')');
+    set(902, 'B', d.sign.kt); set(902, 'C', d.sign.tbp); set(912, 'B', ' ' + d.sign.gd.trim());
+    ws.pageSetup.printArea = `A1:F${at(913)}`;
+    const out = await wb.xlsx.writeBuffer();
+    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `BCTD ${fileSafe(d.info.ma || s.contract_no || 'TQT')} - ${fileSafe(d.type)}.xlsx`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
   // ==================== 6E. THANH QUYẾT TOÁN (chuyển từ QLCP · nhóm Nội nghiệp) ====================
@@ -10759,11 +11333,13 @@ th { font-weight: 600; }
         <label class="fld full"><span class="fl">Ghi chú</span><input name="note" value="${esc(s.note || '')}"></label>
         <div class="form-acts">
           ${!isNew && !ro ? '<button type="button" class="btn danger" id="seDel" title="Xóa hồ sơ Thanh quyết toán này">Xóa</button><span class="bs-gap"></span>' : ''}
+          ${!isNew ? `<button type="button" class="btn bs-ttr" id="seCl" title="Check list hồ sơ theo loại hợp đồng – Báo cáo thẩm định (BCTĐ)">☑ Check list${s.checklist ? ` <span class="pill ok bs-ttr-st">${esc((s.checklist.type || '').replace(/^\d+\.\s*/, ''))}</span>` : ''}</button>` : ''}
           <button type="button" class="btn" id="seCancel">${ro ? 'Đóng' : 'Hủy'}</button>
           ${ro ? '' : `<button type="submit" class="btn primary">${isNew ? 'Thêm hồ sơ' : 'Lưu thay đổi'}</button>`}
         </div>
       </form>`, { wide: true });
     const f = $('#setEditF');
+    if ($('#seCl')) $('#seCl').onclick = () => { UI.closeModal(); openTqtChecklist(s, after, { ro }); };
     const sync = () => { $('#seRemain').value = fmtMoney(setRemain(f.contract_val.value, f.paid_prev.value, f.paid_curr.value)); };
     const setMoney = (k, v) => { f[k].value = v ? fmtMoney(v) : ''; };
     const fillIfEmpty = (k, v) => { if (v && !String(f[k].value || '').trim()) f[k].value = v; };
@@ -10939,6 +11515,7 @@ th { font-weight: 600; }
         return `<td class="num">${fmtMoney(s.paid_remain)}<div class="set-bar" title="Đã thanh toán ${pct}% giá trị HĐ"><i style="width:${pct}%"></i></div><small class="set-pct">Đã TT ${pct}%</small></td>`;
       }
       if (c.sum) return `<td class="num">${s[c.k] ? fmtMoney(s[c.k]) : '—'}</td>`;
+      if (c.k === 'content') return `<td class="w" title="${esc(s.content || '')}"><div class="np-clamp"><b>${esc(s.content || '')}</b>${s.checklist ? ` <button type="button" class="pill ok bid-subp set-clp" data-cl="${s.id}" title="Mở Check list – ${esc(s.checklist.type || '')}">Check list</button>` : ''}</div></td>`;
       if (c.w) return `<td class="w" title="${esc(s[c.k] || '')}"><div class="np-clamp"><b>${esc(s[c.k] || '')}</b></div></td>`;
       return `<td>${esc(s[c.k] || '')}</td>`;
     };
@@ -11087,6 +11664,7 @@ th { font-weight: 600; }
         rerender();
       });
       // Bấm 1 lần vào dòng → cửa sổ chi tiết (chỉnh sửa · Xóa nằm trong đó)
+      $$('.set-clp', host).forEach(b => b.onclick = (e) => { e.stopPropagation(); const s = DB.settlements.find(x => x.id === Number(b.dataset.cl)); if (s) openTqtChecklist(s, rerender, { ro: !writable }); });
       $$('tr.np-row', host).forEach(tr => {
         tr.onclick = (e) => {
           if (e.target.closest('button, a, input, select, .bid-hx')) return;
